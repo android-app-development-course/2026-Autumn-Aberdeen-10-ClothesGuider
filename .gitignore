@@ -1,0 +1,11 @@
+*.iml
+.idea/
+.gradle/
+.gradle-home/
+.android-sdk/
+**/build/
+local.properties
+.DS_Store
+captures/
+.android-avd/
+.android-user/
