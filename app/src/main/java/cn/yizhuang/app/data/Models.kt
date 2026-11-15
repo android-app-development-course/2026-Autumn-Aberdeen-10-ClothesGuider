@@ -52,11 +52,10 @@ data class ItemDraft(
     }
 }
 
-fun filterItems(items: List<InventoryItem>, query: String, category: Category?, beautyOnly: Boolean?): List<InventoryItem> {
+fun filterItems(items: List<InventoryItem>, query: String, category: Category?): List<InventoryItem> {
     val needle = query.trim()
     return items.filter { item ->
-        (beautyOnly == null || item.category.isBeauty == beautyOnly) &&
-            (category == null || item.category == category) &&
+        (category == null || item.category == category) &&
             (needle.isEmpty() || item.name.contains(needle, ignoreCase = true) || item.tags.contains(needle, ignoreCase = true))
     }
 }

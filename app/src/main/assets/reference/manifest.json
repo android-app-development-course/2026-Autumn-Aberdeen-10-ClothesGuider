@@ -1,0 +1,78 @@
+[
+  {
+    "file": "asset_00.jpg",
+    "sha256": "d094d403b85b8856a6b8135799886ba1be1ee436621f0fc82fc1b29f38930f63",
+    "source": "aggrebeauty_3d.html",
+    "context": "-backdrop {\n    position: absolute; inset: 0; z-index: 0;\n    background-image: url('"
+  },
+  {
+    "file": "asset_02.png",
+    "sha256": "2be27fb4ec45c725ac507da33a1a0d85f56eb4e8152a95edcfa64af16db55951",
+    "source": "aggrebeauty_3d.html",
+    "context": "al Avatar -->\n              <img class=\"garment-layer-lower\" id=\"layerLowerImg\" src=\""
+  },
+  {
+    "file": "asset_03.png",
+    "sha256": "749f0e55790241fe271a81b143895471e95de5681f09a05eb77e83ce6f8b6f19",
+    "source": "aggrebeauty_3d.html",
+    "context": "alt=\"下装3D图层\">\n              <img class=\"garment-layer-upper\" id=\"layerUpperImg\" src=\""
+  },
+  {
+    "file": "asset_04.png",
+    "sha256": "74656e14c63577068f4e171a00f84762b4e871ac554926cdb5841e520de156f4",
+    "source": "aggrebeauty_3d.html",
+    "context": "alt=\"上装3D图层\">\n              <img class=\"garment-layer-dress\" id=\"layerDressImg\" src=\""
+  },
+  {
+    "file": "asset_05.png",
+    "sha256": "6fbc47799eef31e32f7349289c32fb4d02b25aae3030d4d27e641e8459a29388",
+    "source": "aggrebeauty_3d.html",
+    "context": "AAASUVORK5CYII=', mul:false },\n    { cat:'dress', label:'连衣裙', name:'黑色条纹领连衣裙', img:'"
+  },
+  {
+    "file": "asset_06.png",
+    "sha256": "b0ebded76738773294d2a6437eea29a15dd32a540ab1aa5b464c67774a49245f",
+    "source": "aggrebeauty_3d.html",
+    "context": "OBAAAAAElFTkSuQmCC', mul:false },\n    { cat:'top', label:'上装', name:'黑灰条纹V领衬衫', img:'"
+  },
+  {
+    "file": "asset_07.png",
+    "sha256": "009964442c66e43bf46dc9064586fe0806e546707a3394af9e7714c0a9038820",
+    "source": "aggrebeauty_3d.html",
+    "context": "AAASUVORK5CYII=', mul:false },\n    { cat:'bottom', label:'裤装', name:'复古浅蓝阔腿牛仔', img:'"
+  },
+  {
+    "file": "asset_08.png",
+    "sha256": "fbf1f8310efd5c2fe09f2ce029432da0764ab9b1b56f1f957de1e2ae0c42e5df",
+    "source": "aggrebeauty_3d.html",
+    "context": "ABJRU5ErkJggg==', mul:false },\n    { cat:'bottom', label:'裤装', name:'冰蓝蕾丝飘带牛仔', img:'"
+  },
+  {
+    "file": "asset_09.png",
+    "sha256": "3dd8e7a8bee5348714405876039e681c95ee60c08cb8d9b765e87ade1955776c",
+    "source": "aggrebeauty_3d.html",
+    "context": "AAAASUVORK5CYII=', mul:false },\n    { cat:'bottom', label:'裤装', name:'深蓝微喇牛仔裤', img:'"
+  },
+  {
+    "file": "asset_10.png",
+    "sha256": "3074df51a8fb083a5383d80502d97b230083ed31ec97176d44c8d7a04025987c",
+    "source": "aggrebeauty_3d.html",
+    "context": "AABJRU5ErkJggg==', mul:false },\n    { cat:'bottom', label:'半裙', name:'焦糖麂皮流苏裙', img:'"
+  },
+  {
+    "file": "asset_11.png",
+    "sha256": "71e763f21b54569ae4cff65938f1dbd5dc7854a53cb4eaf4769d2e84f765fba4",
+    "source": "aggrebeauty_3d.html",
+    "context": "ABJRU5ErkJggg==', mul:false },\n    { cat:'bottom', label:'半裙', name:'深灰格纹A字长裙', img:'"
+  },
+  {
+    "file": "assistant.png",
+    "sha256": "5a4e7b8101283c3d8da4b5541328a2bdedf475a0edcb5f3f6f98139c54a6370a",
+    "source": "aggrebeauty_3d.html CSS robot, rendered by Playwright with a transparent background"
+  },
+  {
+    "file": "assistant_head.png",
+    "sha256": "59abcbcde1f7fdeb828448366f925dae67ca48cdff65b647eeb4b9bede5802f7",
+    "source": "aggrebeauty_3d.html CSS robot, rendered by Playwright with a transparent background"
+  }
+]

@@ -13,14 +13,15 @@ class InventoryRulesTest {
         assertEquals(first.createdAt, edited.createdAt)
         assertEquals("new-photo.img", edited.imageRef)
     }
-    @Test fun searchCombinesTagsCategoryAndLibraryWithoutLeakingBeautyItems() {
+    @Test fun searchCombinesTagsAndCategoryInCurrentUnifiedLibrary() {
         val top = InventoryItem(name = "白衬衫", category = Category.TOP, tags = "通勤，Cotton")
         val lip = InventoryItem(name = "通勤口红", category = Category.COSMETIC, purpose = "唇部")
         val items = listOf(top, lip)
-        assertEquals(listOf(top), filterItems(items, " cotton ", Category.TOP, false))
-        assertEquals(listOf(lip), filterItems(items, "通勤", null, true))
-        assertTrue(filterItems(items, "通勤", Category.SHOES, false).isEmpty())
-        assertEquals(2, filterItems(items, " ", null, null).size)
+        assertEquals(listOf(top), filterItems(items, " cotton ", Category.TOP))
+        assertEquals(listOf(lip), filterItems(items, "通勤", Category.COSMETIC))
+        assertEquals(listOf(top, lip), filterItems(items, "通勤", null))
+        assertTrue(filterItems(items, "通勤", Category.SHOES).isEmpty())
+        assertEquals(2, filterItems(items, " ", null).size)
     }
     @Test fun validationRejectsBlankAndOversizedInputAndNormalizesTags() {
         assertFalse(ItemDraft(name = "   ").isValid())

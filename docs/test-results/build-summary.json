@@ -1,0 +1,105 @@
+{
+  "jvm": {
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "Error": 0,
+    "Warning": 2
+  },
+  "android": {
+    "tests": 14,
+    "failures": 0,
+    "skipped": 0
+  },
+  "assets_verified": 13,
+  "apk": {
+    "path": "dist/aggrebeauty-demo-debug.apk",
+    "bytes": 21141280,
+    "sha256": "a6c4cc048f2d4d0e3163ccf3a79e7fb69e9b04ba3dc866aa7ea0a4721103908b"
+  },
+  "source_html": {
+    "bytes": 401707,
+    "sha256": "db18dd2653e344791e27ead5a430546fad31337505d77b3aeb13df33ffe0ff09"
+  },
+  "cleanup": {
+    "removed_allocated_bytes": 1249341440,
+    "removed_paths": [
+      {
+        "path": ".gradle",
+        "allocated_bytes": 7634944
+      },
+      {
+        "path": ".gradle-home/caches/8.13",
+        "allocated_bytes": 1013080064
+      },
+      {
+        "path": ".gradle-home/caches/jars-9",
+        "allocated_bytes": 3235840
+      },
+      {
+        "path": ".gradle-home/caches/journal-1",
+        "allocated_bytes": 270336
+      },
+      {
+        "path": ".gradle-home/.tmp",
+        "allocated_bytes": 18296832
+      },
+      {
+        "path": ".gradle-home/daemon",
+        "allocated_bytes": 2240512
+      },
+      {
+        "path": ".gradle-home/workers",
+        "allocated_bytes": 0
+      },
+      {
+        "path": ".gradle-home/kotlin-profile",
+        "allocated_bytes": 294912
+      },
+      {
+        "path": ".gradle-home/notifications",
+        "allocated_bytes": 0
+      },
+      {
+        "path": ".playwright-cli",
+        "allocated_bytes": 57344
+      },
+      {
+        "path": "output",
+        "allocated_bytes": 64503808
+      },
+      {
+        "path": "app/build",
+        "allocated_bytes": 134172672
+      },
+      {
+        "path": ".kotlin",
+        "allocated_bytes": 0
+      },
+      {
+        "path": ".github/modernize/java-upgrade",
+        "allocated_bytes": 12288
+      },
+      {
+        "path": ".android-avd/Yizhuang_API35.avd/cache.img",
+        "allocated_bytes": 5341184
+      },
+      {
+        "path": ".android-avd/Yizhuang_API35.avd/cache.img.qcow2",
+        "allocated_bytes": 200704
+      }
+    ],
+    "preserved": [
+      ".android-sdk (installed tools)",
+      ".android-avd (configuration and persistent device data)",
+      ".gradle-home/caches/modules-2 (offline dependencies)",
+      ".gradle-home/wrapper (Gradle distribution)",
+      "dist/aggrebeauty-demo-debug.apk",
+      "docs/screenshots/studio",
+      "original user design and business files"
+    ]
+  }
+}

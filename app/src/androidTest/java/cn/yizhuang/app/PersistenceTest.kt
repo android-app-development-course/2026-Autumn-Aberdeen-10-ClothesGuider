@@ -2,6 +2,7 @@ package cn.yizhuang.app
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -17,6 +18,28 @@ import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class PersistenceTest {
+    @Test fun cutoutProducesPersistentTransparentImageWithoutChangingOriginal() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val images = ImageStore(context)
+        val source = File(context.cacheDir, "cutout-test-${UUID.randomUUID()}.png")
+        val white = 0xFFFFFFFF.toInt(); val dark = 0xFF292522.toInt()
+        val bitmap = Bitmap.createBitmap(intArrayOf(white, white, white, white, white,
+            white, dark, dark, dark, white, white, dark, white, dark, white,
+            white, dark, dark, dark, white, white, white, white, white, white), 5, 5, Bitmap.Config.ARGB_8888)
+        source.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }; bitmap.recycle()
+        var ref: String? = null
+        try {
+            val cutout = images.cutout(Uri.fromFile(source))
+            ref = images.import(cutout)
+            images.clearCameraCache()
+            val saved = BitmapFactory.decodeFile(images.resolve(ref)!!.path)
+            val original = BitmapFactory.decodeFile(source.path)
+            assertEquals(0, saved.getPixel(0, 0) ushr 24)
+            assertEquals(255, saved.getPixel(2, 2) ushr 24)
+            assertEquals(255, original.getPixel(0, 0) ushr 24)
+            saved.recycle(); original.recycle()
+        } finally { images.delete(ref); source.delete(); images.clearCameraCache() }
+    }
     @Test fun imageSurvivesSourceRemovalAndDatabaseReopenThenIsDeletedWithItem() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val databaseName = "test-${UUID.randomUUID()}.db"

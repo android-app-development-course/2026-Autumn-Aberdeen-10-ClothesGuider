@@ -2,6 +2,7 @@
 .idea/
 .gradle/
 .gradle-home/
+.kotlin/
 .android-sdk/
 **/build/
 local.properties
@@ -9,3 +10,9 @@ local.properties
 captures/
 .android-avd/
 .android-user/
+.playwright-cli/
+output/
+/dist/
+backend/.env
+backend/.runtime/
+__pycache__/

@@ -22,4 +22,5 @@ class ProfileRepository(context: Context) {
             if (completeOnboarding) it[onboarded] = true
         }
     }
+    suspend fun clear() { store.edit { it.clear() } }
 }
