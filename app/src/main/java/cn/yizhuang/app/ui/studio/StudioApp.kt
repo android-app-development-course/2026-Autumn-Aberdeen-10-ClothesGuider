@@ -85,7 +85,9 @@ import kotlinx.coroutines.withContext
                         onAdd = { nav.navigate("editor/new") }, onEdit = { nav.navigate("editor/${it}") }, onProfile = { navigate("profile") },
                         onScene = { vm.set("scene", it); navigate("scenes") }, onAi = { chat = true }, onRetry = core::retryInventory) }
                     composable("scenes") { StudioScenes(vm, profile, { navigate("outfit") }, { nav.navigate("editor/new") }) }
-                    composable("outfit") { StudioOutfit(vm, profile, onAdd = { nav.navigate("editor/new") }, stage = stage) }
+                    composable("outfit") {
+                        StudioOutfit(vm, onAdd = { nav.navigate("editor/new") }, onAsk = { chat = true }, stage = stage)
+                    }
                     composable("beauty") { StudioBeauty(vm, profile, { nav.navigate("look/${it.id}") }, { nav.navigate("editor/new") }) }
                     composable("profile") { StudioProfileScreen(vm, profile, user.gender, { core.saveGender(it) }, { navigate("home") },
                         { nav.navigate("look/${it.id}") }, { navigate("home"); core.saveGender(Gender.UNDISCLOSED) }) }
@@ -122,7 +124,9 @@ import kotlinx.coroutines.withContext
                             }
                         }
                     }
-                    if (route != "home") StudioPeekBot(Modifier.align(Alignment.BottomEnd).padding(bottom = 88.dp).offset(x = 32.dp)) { chat = true }
+                    if (route != "home" && route != "outfit") {
+                        StudioPeekBot(Modifier.align(Alignment.BottomEnd).padding(bottom = 88.dp).offset(x = 32.dp)) { chat = true }
+                    }
                 }
                 if (loadError) GlassCard(Modifier.align(Alignment.TopCenter).padding(14.dp)) { SText(StudioCopy.App006); SmallAction(StudioCopy.App007, onClick = vm::retryLoad) }
                 androidx.compose.animation.AnimatedVisibility(visible = chat, modifier = Modifier.fillMaxSize(), enter = slideInVertically { it }, exit = slideOutVertically { it }) { StudioChat(vm, profile) { chat = false } }

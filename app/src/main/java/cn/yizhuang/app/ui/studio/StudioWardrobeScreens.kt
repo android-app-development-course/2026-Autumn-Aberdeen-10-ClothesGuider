@@ -229,7 +229,7 @@ internal data class StudioGarment(val id: String, val name: String, val category
     }
 }
 
-@Composable fun StudioOutfit(vm: StudioViewModel, profile: StudioProfile, onAdd: () -> Unit, stage: StageViewModel = viewModel()) {
+@Composable fun StudioOutfit(vm: StudioViewModel, onAdd: () -> Unit, onAsk: () -> Unit, stage: StageViewModel = viewModel()) {
     val inventory by vm.inventory.collectAsStateWithLifecycle()
     var library by rememberSaveable { mutableStateOf("auto") }
     val samples = library == "sample" || (library == "auto" && inventory.none { it.category in setOf(Category.TOP, Category.OUTERWEAR, Category.DRESS, Category.BOTTOM) })
@@ -239,41 +239,43 @@ internal data class StudioGarment(val id: String, val name: String, val category
     val candidates = items.map { StageCandidate(it.id, it.category) }
     LaunchedEffect(samples, candidates) { stage.candidates(samples, candidates) }
     val choice by stage.selection.collectAsStateWithLifecycle()
-    val angle by stage.yaw.collectAsStateWithLifecycle()
     val avatarVisible by stage.avatarVisible.collectAsStateWithLifecycle()
-    val bundle by stage.bundle.collectAsStateWithLifecycle()
-    val failed by stage.loadFailed.collectAsStateWithLifecycle()
     val saveFailed by stage.saveFailed.collectAsStateWithLifecycle()
     val top = tops.firstOrNull { it.id == choice.topId }
     val bottom = bottoms.firstOrNull { it.id == choice.lowerId }
     val result by vm.recommendation.collectAsStateWithLifecycle()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 94.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize().padding(bottom = 74.dp).testTag("outfit_screen"),
+        contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 12.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 SText(StudioCopy.Wardrobes056, 19f, true)
-                Chip(StudioCopy.Wardrobes057, choice.dressId == null, onClick = stage::twoPiece)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (top?.category == Category.DRESS && tops.any { it.category != Category.DRESS }) {
+                        SmallAction(StudioCopy.Wardrobes057, onClick = stage::twoPiece)
+                    }
+                    SmallAction(StudioCopy.StageAsk, onClick = onAsk)
+                }
             }
         }
         item {
-            GlassCard(Modifier.fillMaxWidth().height(312.dp), strong = true, padding = 8.dp) {
-                StudioStageView(bundle, choice, angle, failed, items.associate { it.id to it.name }, stage::rotate, stage::front, stage::reload, avatarVisible = avatarVisible, onToggleAvatar = stage::toggleAvatar)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                SText(if (samples) StudioCopy.Wardrobes064 else StudioCopy.Wardrobes065, 11f, true, StudioColors.Dark)
+                SmallAction(if (samples) StudioCopy.Wardrobes026 else StudioCopy.Wardrobes027, Modifier.testTag("stage_library_toggle")) {
+                    library = if (samples) "owned" else "sample"
+                }
+            }
+        }
+        item {
+            GlassCard(Modifier.fillMaxWidth(), strong = true, padding = 10.dp) {
+                StudioStageView(top, bottom, avatarVisible, onToggleAvatar = stage::toggleAvatar)
             }
         }
         if (saveFailed) item { SmallAction(StudioCopy.StageSaveFailed, onClick = stage::retrySave) }
         item { GarmentRotator(StudioCopy.Wardrobes061, tops, top) { stage.selectTop(it.id) } }
-        item { Box(Modifier.graphicsLayer { alpha = if (top?.category == Category.DRESS) .45f else 1f }) {
-            GarmentRotator(StudioCopy.Wardrobes062, bottoms, bottom) { next ->
-                stage.selectBottom(next.id)
-            }
-        } }
-        item { GlassCard(padding = 12.dp) {
-            SText(StudioCopy.Wardrobes063, 12f, true); Spacer(Modifier.height(6.dp))
-            Chips(StudioCatalog.hairstyles, StudioCatalog.hairstyles[choice.hairIndex]) { stage.hair(StudioCatalog.hairstyles.indexOf(it)) }
-        } }
-        item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            SText(if (samples) StudioCopy.Wardrobes064 else StudioCopy.Wardrobes065, 10f, color = StudioColors.Subtle)
-            SText(if (samples) StudioCopy.Wardrobes026 else StudioCopy.Wardrobes027, 10f, color = StudioColors.Dark, modifier = Modifier.clickable { library = if (samples) "owned" else "sample" })
-        } }
+        item { GarmentRotator(StudioCopy.Wardrobes062, bottoms, bottom) { stage.selectBottom(it.id) } }
         if (tops.isEmpty() || bottoms.isEmpty()) item { GlassCard { SText(StudioCopy.Wardrobes066); SmallAction(StudioCopy.Wardrobes050, onClick = onAdd) } }
         if (result != null) item { RecommendationCard(result!!, inventory, { vm.favorite(result!!) }, onAdd) }
     }
@@ -286,14 +288,21 @@ internal data class StudioGarment(val id: String, val name: String, val category
             SText(selected?.name ?: StudioCopy.Wardrobes067, 9.5f, color = StudioColors.Dark, modifier = Modifier.widthIn(max = 135.dp), maxLines = 1)
         }
         Row(Modifier.fillMaxWidth().height(96.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            fun rotate(delta: Int) { if (items.isNotEmpty()) onSelect(items[Math.floorMod(items.indexOf(selected) + delta, items.size)]) }
-            CircleButton("‹", Modifier.testTag(if (title == StudioCopy.Wardrobes061) "stage_top_prev" else "stage_bottom_prev"), size = 26.dp, onClick = { rotate(-1) })
+            fun rotate(delta: Int) { onSelect(items[Math.floorMod(items.indexOf(selected) + delta, items.size)]) }
+            if (items.size > 1) CircleButton("‹",
+                Modifier.testTag(if (title == StudioCopy.Wardrobes061) "stage_top_prev" else "stage_bottom_prev")
+                    .semantics { contentDescription = StudioCopy.format(StudioCopy.StagePreviousItem, title) },
+                size = 26.dp, onClick = { rotate(-1) })
             if (items.isNotEmpty()) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 val index = items.indexOf(selected).coerceAtLeast(0)
-                val offsets = if (items.size == 1) listOf(0) else listOf(-1, 0, 1)
+                val offsets = when (items.size) {
+                    1 -> listOf(0)
+                    2 -> listOf(0, 1)
+                    else -> listOf(-1, 0, 1)
+                }
                 offsets.forEach { off -> val item = items[Math.floorMod(index + off, items.size)]
                     Column(Modifier.padding(horizontal = 3.dp).size(if (off == 0) 78.dp else 66.dp, if (off == 0) 88.dp else 80.dp)
-                        .graphicsLayer { alpha = if (off == 0) 1f else .58f; rotationY = if (off == 0) 0f else 14f; scaleX = if (off == 0) 1f else .84f; scaleY = if (off == 0) 1f else .84f }
+                        .graphicsLayer { alpha = if (off == 0) 1f else .72f }
                         .clip(RoundedCornerShape(13.dp)).background(Color.White.copy(alpha = .75f))
                         .border(1.dp, if (off == 0) StudioColors.Dark else Color.White, RoundedCornerShape(13.dp))
                         .clickable { onSelect(item) }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
@@ -302,7 +311,10 @@ internal data class StudioGarment(val id: String, val name: String, val category
                     }
                 }
             } else SText(StudioCopy.Wardrobes068, modifier = Modifier.padding(16.dp), color = StudioColors.Subtle)
-            CircleButton("›", Modifier.testTag(if (title == StudioCopy.Wardrobes061) "stage_top_next" else "stage_bottom_next"), size = 26.dp, onClick = { rotate(1) })
+            if (items.size > 1) CircleButton("›",
+                Modifier.testTag(if (title == StudioCopy.Wardrobes061) "stage_top_next" else "stage_bottom_next")
+                    .semantics { contentDescription = StudioCopy.format(StudioCopy.StageNextItem, title) },
+                size = 26.dp, onClick = { rotate(1) })
         }
     }
 }

@@ -22,10 +22,12 @@
 | `403da4803bd79d783efe8b4780f0ef9f.jpg` | 深棕格纹层叠短裙 | 半裙 | `brown-plaid-ruffle-skirt.jpg` |
 | `6b0aa6a55907ce04dd306013e8bb91b2.jpg` | 深灰百褶长裙 | 半裙 | `charcoal-pleated-skirt.jpg` |
 
-## 360° 舞台资产（2026-11-18）
+## 2D 穿搭演示图
 
-`models/studio_avatar_v2.glb`：按用户提供的陈列人偶正面参考制作的近似成人模特、八件独立空心衣壳、四种发型和基础打底。人体拓扑与成年形态来自 MakeHuman v1.3.0 的 CC0 图形数据；衣服、头发和配饰几何由本项目 Blender 脚本生成。八张服装正面参考和原 HTML 未改动，缺失侧背面为设计推定。旧 v1 模型已移出运行资源。
+应用将 15 张 WebP 资源打包在 `app/src/main/assets/stage/`。文件名由上装和下装的稳定 ID 组成，例如 `sample-oatmeal-top--sample-ivory-trousers.webp`。素材由内置 imagegen 生成，人物外观参考本轮用户提供的全身照，衣物款式参考上表的单品图。应用在本机按组合加载图片。个人衣橱用用户自己的照片做平铺预览。
 
-脸部彩绘与发丝位图由内置 image_gen 生成，分别使用编辑与生成模式；不是三维重建服务。完整提示词、输出路径、来源与哈希见 [模型资产说明](../tools/stage-model/README.md)。用户提供的人偶参考保存在 `tools/stage-model/references/mannequin-reference.png`，不作为其他用户的公开素材。
+生成提示词与各组合参考素材见 [生成记录](stage-image-prompts.md)。示意图仅供搭配参考。模特参考原照未打包，素材未另行发布。
 
-独立人偶与八件 GLB 交付到 `dist/stage-models/`；运行清单 `models/stage-manifest.json` 使用稳定物品 ID。应用包含 NOTICE 与 Filament Apache 2.0 许可。Filament / gltfio / utils 统一固定 1.66.0，兼容 Kotlin 2.2.21。
+## 旧版 360° 舞台资产
+
+旧版 v2 GLB、清单和许可归档在 `tools/stage-model/legacy-assets/`。独立人偶和衣物源资产保留在此前的 `dist/stage-models/` 交付目录。模型来源与制作方法见 [模型资产说明](../tools/stage-model/README.md)。

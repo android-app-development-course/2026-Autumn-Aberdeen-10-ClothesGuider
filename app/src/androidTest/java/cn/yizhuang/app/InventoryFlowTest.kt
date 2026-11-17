@@ -95,8 +95,8 @@ class InventoryFlowTest {
         try { compose.waitUntil(20_000) { compose.onAllNodesWithTag("nav_scenes").fetchSemanticsNodes().isNotEmpty() } }
         catch (failure: Throwable) { evidence("after-cosmetic-delete"); throw failure }
         compose.onNodeWithTag("nav_scenes").performClick()
-        awaitText("进入 3D 小舞台试穿 →").performClick()
-        compose.waitUntil(20_000) { compose.onAllNodesWithText("3D 小舞台换装").fetchSemanticsNodes().isNotEmpty() }
+        awaitText("查看搭配预览 →").performClick()
+        compose.waitUntil(20_000) { compose.onAllNodesWithText("搭配预览").fetchSemanticsNodes().isNotEmpty() }
         scrollToContent("演示搭配 · 基于你的物品")
         compose.onNodeWithText("测试棉衬衫 · 已拥有").assertExists()
         compose.onNodeWithText("收藏搭配").performScrollTo().performClick()

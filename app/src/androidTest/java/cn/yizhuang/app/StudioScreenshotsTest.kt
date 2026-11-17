@@ -32,8 +32,8 @@ class StudioScreenshotsTest {
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("nav_home").fetchSemanticsNodes().isNotEmpty() }
         capture("home")
         compose.onNodeWithTag("nav_scenes").performClick(); capture("scenes")
-        compose.onNodeWithText("进入 3D 小舞台试穿 →").performClick()
-        compose.waitUntil(20_000) { compose.onAllNodesWithText("3D 小舞台换装").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("查看搭配预览 →").performClick()
+        compose.waitUntil(20_000) { compose.onAllNodesWithTag("stage_demo_image", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         capture("outfit")
         compose.onNodeWithTag("nav_beauty").performClick(); capture("beauty")
         compose.onNodeWithText("💧 肤质自测与过敏").performClick(); capture("skin")

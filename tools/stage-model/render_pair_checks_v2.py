@@ -5,7 +5,7 @@ from mathutils import Vector
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(Path(__file__).parent))
 from studio_geometry import hide_tree
-manifest=ROOT/'app/src/main/assets/models/stage-manifest-v2.pending.json'
+manifest=ROOT/'tools/stage-model/legacy-assets/stage-manifest-v2.pending.json'
 if not manifest.exists():manifest=manifest.with_name('stage-manifest.json')
 m=json.loads(manifest.read_text())
 scene=bpy.context.scene;actor=bpy.data.objects['avatar_root'];camera=scene.camera

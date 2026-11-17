@@ -5,7 +5,6 @@ data class SampleGarment(val id: String, val name: String, val category: Categor
 object StudioCatalog {
     val scenes = listOf(StudioCopy.Catalog001, StudioCopy.Catalog002, StudioCopy.Catalog003, StudioCopy.Catalog004)
     val styles = listOf(StudioCopy.Catalog005, StudioCopy.Catalog006, StudioCopy.Catalog007, StudioCopy.Catalog008, StudioCopy.Catalog009, StudioCopy.Catalog010)
-    val hairstyles = listOf(StudioCopy.Catalog011, StudioCopy.Catalog012, StudioCopy.Catalog013, StudioCopy.Catalog014)
     val samples = listOf(
         SampleGarment("sample-oatmeal-top", StudioCopy.SampleOatmealTopName, Category.TOP, StudioCopy.Wardrobes012,
             "clothes/oatmeal-asymmetric-top.jpg", StudioCopy.SampleOatmealTopDescription),

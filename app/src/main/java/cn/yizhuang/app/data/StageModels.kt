@@ -1,17 +1,20 @@
 package cn.yizhuang.app.data
 
-/** Selection identities are shared by the carousel, persistence and renderer. */
+/** Selection identities are shared by the carousel, persistence and preview. */
 data class StageChoice(val upperId: String? = null, val lowerId: String? = null, val dressId: String? = null,
-    val hairIndex: Int = 0, val revision: Long = 0) {
+    val revision: Long = 0) {
     val topId get() = dressId ?: upperId
 }
 data class StageCandidate(val id: String, val category: Category)
-data class StageGarmentAsset(val itemId: String, val nodeGroup: String, val slot: String, val hideBodyNodes: Set<String>)
-data class StageBundle(val bytes: ByteArray, val sha256: String, val garments: List<StageGarmentAsset>, val hairNodes: List<String>)
-data class StageReceipt(val upperId: String?, val lowerId: String?, val yaw: Float, val revision: Long, val frames: Int, val avatarVisible: Boolean = true)
+
+fun stageDemoAsset(upperId: String?, lowerId: String?): String? {
+    val samples = StudioCatalog.samples
+    if (samples.none { it.id == upperId && it.category == Category.TOP } ||
+        samples.none { it.id == lowerId && it.category == Category.BOTTOM }) return null
+    return "stage/${upperId}--${lowerId}.webp"
+}
 
 object StageRules {
-    fun yaw(value: Float): Float = if (!value.isFinite()) 0f else ((value % 360f) + 360f) % 360f
     fun upper(choice: StageChoice, item: StageCandidate): StageChoice = if (item.category == Category.DRESS)
         choice.copy(upperId = null, lowerId = null, dressId = item.id, revision = choice.revision + 1)
     else choice.copy(upperId = item.id, dressId = null, revision = choice.revision + 1)

@@ -2,7 +2,7 @@
 import json, struct, hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-D=ROOT/'app/src/main/assets/models'
+D=ROOT/'tools/stage-model/legacy-assets'
 manifest=json.loads((D/'stage-manifest.json').read_text())
 data=(D/manifest['modelFile']).read_bytes()
 magic,version,length=struct.unpack_from('<4sII',data)

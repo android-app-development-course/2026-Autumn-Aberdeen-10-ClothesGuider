@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(Path(__file__).pa
 from studio_geometry import *
 from mannequin_v2 import build,make_hair
 from garment_shells_v2 import *
-OUT=ROOT/'app/src/main/assets/models';WORK=ROOT/'output/stage-model-v2';INDIVIDUAL=ROOT/'dist/stage-models/garments'
+OUT=ROOT/'tools/stage-model/legacy-assets';WORK=ROOT/'output/stage-model-v2';INDIVIDUAL=ROOT/'dist/stage-models/garments'
 for d in [OUT,WORK,INDIVIDUAL]:d.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 actor=group('avatar_root');body=build(ROOT,actor)

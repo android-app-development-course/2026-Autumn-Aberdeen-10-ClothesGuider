@@ -12,7 +12,7 @@
 python3 tools/stage-model/verify_hollow_glbs.py
 ```
 
-生成运行 GLB 与候选清单 `app/src/main/assets/models/stage-manifest-v2.pending.json`，独立模型 `dist/stage-models/reference-mannequin-v2.glb`，八件衣物 `dist/stage-models/garments/*.glb`，可编辑场景 `output/stage-model-v2/authoring.blend`。检查通过后将候选清单替换 `stage-manifest.json`，执行 `python3 tools/stage-model/verify_asset.py` 检查运行包哈希、稳定 ID、节点归属和 15 套面数预算。预览可用 `render_pair_checks_v2.py` 渲染。
+生成运行 GLB 与候选清单 `tools/stage-model/legacy-assets/stage-manifest-v2.pending.json`，独立模型 `dist/stage-models/reference-mannequin-v2.glb`，八件衣物 `dist/stage-models/garments/*.glb`，可编辑场景 `output/stage-model-v2/authoring.blend`。检查通过后将候选清单替换 `stage-manifest.json`，执行 `python3 tools/stage-model/verify_asset.py` 检查运行包哈希、稳定 ID、节点归属和 15 套面数预算。预览可用 `render_pair_checks_v2.py` 渲染。
 
 空心检查读取实际导出的 GLB，焊接 UV 缝位置后检查连通性、流形边与欧拉示性数：上衣四口、裤子三口、裙子两口。厚度检查在 Blender 场景中射线测量内外壁，并检查所有主衣壳三角面中心与身体的有符号间距。它不构成任意两三角形之间零相交的数学证明，须结合四方向画面验收。衣物是静态裁形与有限碰撞松弛，未实现实时布料物理或尺码预测。
 

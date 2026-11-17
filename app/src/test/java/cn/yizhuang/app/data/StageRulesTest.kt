@@ -5,11 +5,15 @@ import org.junit.Test
 
 class StageRulesTest {
     private val items = StudioCatalog.samples.map { StageCandidate(it.id, it.category) }
-    @Test fun rotationsWrapContinuouslyAndRejectInvalidNumbers() {
-        assertEquals(1f, StageRules.yaw(721f), .001f)
-        assertEquals(359f, StageRules.yaw(-721f), .001f)
-        assertEquals(0f, StageRules.yaw(Float.NaN), 0f)
-        assertEquals(0f, StageRules.yaw(Float.POSITIVE_INFINITY), 0f)
+    @Test fun photosOnlyMatchCompleteSamplePairsInTheCorrectSlots() {
+        val top = items.first { it.category == Category.TOP }.id
+        val bottom = items.first { it.category == Category.BOTTOM }.id
+        assertEquals("stage/$top--$bottom.webp", stageDemoAsset(top, bottom))
+        assertNull(stageDemoAsset(null, bottom))
+        assertNull(stageDemoAsset(top, null))
+        assertNull(stageDemoAsset(bottom, top))
+        assertNull(stageDemoAsset("personal-dress", bottom))
+        assertNull(stageDemoAsset(top, "personal-bottom"))
     }
     @Test fun allFifteenPairsPreserveTheOtherSlotAndLastRevision() {
         for (top in items.filter { it.category == Category.TOP }) for (bottom in items.filter { it.category == Category.BOTTOM }) {
