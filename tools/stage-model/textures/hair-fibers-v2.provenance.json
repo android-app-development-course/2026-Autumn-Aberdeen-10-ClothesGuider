@@ -1,0 +1,9 @@
+{
+  "tool": "built-in image_gen",
+  "toolMode": "generate",
+  "purpose": "hair fibre albedo texture applied to authored 3D hair geometry",
+  "output": "tools/stage-model/textures/hair-fibers-source-v2.png",
+  "sha256": "b8e1ebc40b333e738c858435a6731219695268b762f09a919d98170821d99db4",
+  "promptFile": "tools/stage-model/textures/hair-fibers-v2.prompt.txt",
+  "notA3DReconstructionService": true
+}

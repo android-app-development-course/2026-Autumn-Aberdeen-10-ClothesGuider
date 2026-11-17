@@ -1,21 +1,28 @@
 package cn.yizhuang.app.data
 
-data class SampleGarment(val id: String, val name: String, val category: Category, val label: String, val asset: String)
+data class SampleGarment(val id: String, val name: String, val category: Category, val label: String,
+    val asset: String, val description: String)
 object StudioCatalog {
     val scenes = listOf(StudioCopy.Catalog001, StudioCopy.Catalog002, StudioCopy.Catalog003, StudioCopy.Catalog004)
     val styles = listOf(StudioCopy.Catalog005, StudioCopy.Catalog006, StudioCopy.Catalog007, StudioCopy.Catalog008, StudioCopy.Catalog009, StudioCopy.Catalog010)
     val hairstyles = listOf(StudioCopy.Catalog011, StudioCopy.Catalog012, StudioCopy.Catalog013, StudioCopy.Catalog014)
     val samples = listOf(
-        SampleGarment("sample-dress-1", StudioCopy.Catalog015, Category.DRESS, StudioCopy.Wardrobes013, "asset_04.png"),
-        SampleGarment("sample-dress-2", StudioCopy.Catalog016, Category.DRESS, StudioCopy.Wardrobes013, "asset_05.png"),
-        SampleGarment("sample-top-1", StudioCopy.Catalog017, Category.TOP, StudioCopy.Wardrobes012, "asset_03.png"),
-        SampleGarment("sample-top-2", StudioCopy.Catalog018, Category.TOP, StudioCopy.Wardrobes012, "asset_06.png"),
-        SampleGarment("sample-bottom-1", StudioCopy.Catalog019, Category.BOTTOM, StudioCopy.Catalog020, "asset_07.png"),
-        SampleGarment("sample-bottom-2", StudioCopy.Catalog021, Category.BOTTOM, StudioCopy.Catalog020, "asset_08.png"),
-        SampleGarment("sample-bottom-3", StudioCopy.Catalog022, Category.BOTTOM, StudioCopy.Catalog020, "asset_02.png"),
-        SampleGarment("sample-bottom-4", StudioCopy.Catalog023, Category.BOTTOM, StudioCopy.Catalog020, "asset_09.png"),
-        SampleGarment("sample-bottom-5", StudioCopy.Catalog024, Category.BOTTOM, StudioCopy.Catalog025, "asset_10.png"),
-        SampleGarment("sample-bottom-6", StudioCopy.Catalog026, Category.BOTTOM, StudioCopy.Catalog025, "asset_11.png"),
+        SampleGarment("sample-oatmeal-top", StudioCopy.SampleOatmealTopName, Category.TOP, StudioCopy.Wardrobes012,
+            "clothes/oatmeal-asymmetric-top.jpg", StudioCopy.SampleOatmealTopDescription),
+        SampleGarment("sample-yellow-cardigan", StudioCopy.SampleYellowCardiganName, Category.TOP, StudioCopy.Wardrobes012,
+            "clothes/yellow-tie-cardigan.jpg", StudioCopy.SampleYellowCardiganDescription),
+        SampleGarment("sample-black-collar-top", StudioCopy.SampleBlackCollarTopName, Category.TOP, StudioCopy.Wardrobes012,
+            "clothes/black-striped-collar-top.jpg", StudioCopy.SampleBlackCollarTopDescription),
+        SampleGarment("sample-ivory-trousers", StudioCopy.SampleIvoryTrousersName, Category.BOTTOM, StudioCopy.Catalog020,
+            "clothes/ivory-wide-leg-trousers.jpg", StudioCopy.SampleIvoryTrousersDescription),
+        SampleGarment("sample-lace-jeans", StudioCopy.SampleLaceJeansName, Category.BOTTOM, StudioCopy.Catalog020,
+            "clothes/light-blue-lace-jeans.jpg", StudioCopy.SampleLaceJeansDescription),
+        SampleGarment("sample-brown-asymmetric-skirt", StudioCopy.SampleBrownSkirtName, Category.BOTTOM, StudioCopy.Catalog025,
+            "clothes/brown-asymmetric-skirt.jpg", StudioCopy.SampleBrownSkirtDescription),
+        SampleGarment("sample-plaid-ruffle-skirt", StudioCopy.SamplePlaidSkirtName, Category.BOTTOM, StudioCopy.Catalog025,
+            "clothes/brown-plaid-ruffle-skirt.jpg", StudioCopy.SamplePlaidSkirtDescription),
+        SampleGarment("sample-charcoal-pleated-skirt", StudioCopy.SamplePleatedSkirtName, Category.BOTTOM, StudioCopy.Catalog025,
+            "clothes/charcoal-pleated-skirt.jpg", StudioCopy.SamplePleatedSkirtDescription),
     )
     val natural = MakeupLook("natural", StudioCopy.Catalog027, StudioCopy.Catalog028, 12,
         listOf(StudioCopy.Tutorial042, StudioCopy.Tutorial038, StudioCopy.Tutorial040, StudioCopy.Catalog029), listOf(

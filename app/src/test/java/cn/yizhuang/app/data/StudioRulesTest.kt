@@ -11,7 +11,7 @@ class StudioRulesTest {
         assertTrue(RecommendationRules.validIds(result.items.map { it.id }, inventory))
         assertEquals(2, result.items.size)
         assertEquals(inventory[1].id, result.alternatives.single().id)
-        assertFalse(RecommendationRules.validIds(listOf("sample-top-1"), inventory))
+        assertFalse(RecommendationRules.validIds(listOf(StudioCatalog.samples.first().id), inventory))
         assertFalse(RecommendationRules.validIds(listOf(inventory[0].id, inventory[0].id), inventory))
         val empty = RecommendationRules.recommend(emptyList(), "约会", "ins风")
         assertTrue(empty.items.isEmpty()); assertTrue(empty.gaps.isNotEmpty())

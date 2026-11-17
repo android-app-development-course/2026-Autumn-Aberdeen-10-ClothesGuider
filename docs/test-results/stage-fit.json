@@ -1,0 +1,74 @@
+[
+  {
+    "mesh": "cloth_shell",
+    "garment": "garment_oatmeal_top",
+    "sampledFaces": 9824,
+    "minimumSignedBodyClearanceMetres": 0.00516349017561879,
+    "medianWallThicknessMetres": 0.0025838184340298176,
+    "thinWallRayHits": 9086,
+    "hasInnerAndOuterSurfaces": true
+  },
+  {
+    "mesh": "cloth_shell.001",
+    "garment": "garment_yellow_cardigan",
+    "sampledFaces": 11224,
+    "minimumSignedBodyClearanceMetres": 0.0003150012639707711,
+    "medianWallThicknessMetres": 0.0025796950033307076,
+    "thinWallRayHits": 10764,
+    "hasInnerAndOuterSurfaces": true
+  },
+  {
+    "mesh": "cloth_shell.002",
+    "garment": "garment_black_collar_top",
+    "sampledFaces": 12684,
+    "minimumSignedBodyClearanceMetres": 0.0050679611740633845,
+    "medianWallThicknessMetres": 0.001786952762156725,
+    "thinWallRayHits": 12349,
+    "hasInnerAndOuterSurfaces": true
+  },
+  {
+    "mesh": "continuous_pants_shell",
+    "garment": "garment_ivory_trousers",
+    "sampledFaces": 15264,
+    "minimumSignedBodyClearanceMetres": 0.0007060636708047241,
+    "medianWallThicknessMetres": 0.0019963112829625607,
+    "thinWallRayHits": 14941,
+    "hasInnerAndOuterSurfaces": true
+  },
+  {
+    "mesh": "continuous_pants_shell.001",
+    "garment": "garment_lace_jeans",
+    "sampledFaces": 15264,
+    "minimumSignedBodyClearanceMetres": 0.0007060636708047241,
+    "medianWallThicknessMetres": 0.0016968894454091788,
+    "thinWallRayHits": 14972,
+    "hasInnerAndOuterSurfaces": true
+  },
+  {
+    "mesh": "continuous_skirt_shell",
+    "garment": "garment_brown_asymmetric_skirt",
+    "sampledFaces": 9600,
+    "minimumSignedBodyClearanceMetres": 0.004102034385141451,
+    "medianWallThicknessMetres": 0.0018985427853092551,
+    "thinWallRayHits": 9216,
+    "hasInnerAndOuterSurfaces": true
+  },
+  {
+    "mesh": "continuous_skirt_shell.001",
+    "garment": "garment_plaid_ruffle_skirt",
+    "sampledFaces": 9600,
+    "minimumSignedBodyClearanceMetres": 0.004029246469144709,
+    "medianWallThicknessMetres": 0.001898577127829194,
+    "thinWallRayHits": 9216,
+    "hasInnerAndOuterSurfaces": true
+  },
+  {
+    "mesh": "continuous_skirt_shell.002",
+    "garment": "garment_charcoal_pleated_skirt",
+    "sampledFaces": 14400,
+    "minimumSignedBodyClearanceMetres": 0.0040872893296182156,
+    "medianWallThicknessMetres": 0.0018781910587474704,
+    "thinWallRayHits": 13824,
+    "hasInnerAndOuterSurfaces": true
+  }
+]

@@ -1,24 +1,28 @@
 {
   "jvm": {
-    "tests": 12,
+    "tests": 16,
     "failures": 0,
     "errors": 0,
     "skipped": 0
   },
   "lint": {
     "Error": 0,
-    "Warning": 2
+    "Warning": 15,
+    "notes": "13 dependency update notices; 2 existing ModifierParameter warnings. Versions retained for compatibility."
   },
   "android": {
-    "tests": 14,
+    "tests": 18,
+    "passed": 17,
     "failures": 0,
-    "skipped": 0
+    "skipped": 1,
+    "run_date": "2026-11-18",
+    "scope": "Full local Android suite on dedicated Mannequin_V2_QA API35 ARM64 AVD; offline. One external API test skipped: no serviceUrl."
   },
-  "assets_verified": 13,
+  "assets_verified": 11,
   "apk": {
     "path": "dist/aggrebeauty-demo-debug.apk",
-    "bytes": 21141280,
-    "sha256": "a6c4cc048f2d4d0e3163ccf3a79e7fb69e9b04ba3dc866aa7ea0a4721103908b"
+    "bytes": 53645347,
+    "sha256": "4b29f211fd6fbbf763a26143a4246a2fabd61ff125681501c52e4eaa3292fe98"
   },
   "source_html": {
     "bytes": 401707,
@@ -101,5 +105,75 @@
       "docs/screenshots/studio",
       "original user design and business files"
     ]
+  },
+  "sample_update": {
+    "date": "2026-11-17",
+    "sample_items": 8,
+    "top_filter_count": 3,
+    "bottom_filter_count": 5,
+    "all_supplied_jpegs_unchanged": true,
+    "all_assets_verified_in_apk": true,
+    "manual_checks": [
+      "首页全部 8 个示例图片与名称",
+      "上装 3 件及下装 5 件筛选",
+      "单品详情文字和示例提示",
+      "场景搭配名称",
+      "穿搭轮转图片和名称"
+    ],
+    "existing_app_data_preserved": true,
+    "emulator_closed": true,
+    "screenshots": [
+      "docs/screenshots/studio/home.png",
+      "docs/screenshots/studio/sample-detail.png",
+      "docs/screenshots/studio/scenes.png",
+      "docs/screenshots/studio/outfit.png"
+    ]
+  },
+  "android_history": [
+    {
+      "tests": 14,
+      "failures": 0,
+      "skipped": 0,
+      "run_date": "2026-11-15",
+      "scope": "此前完整回归，本次图片更新未重跑此批测试。"
+    }
+  ],
+  "stage_3d": {
+    "filament_version": "1.66.0",
+    "prepared_garments": 8,
+    "pair_checks": 15,
+    "direction_screenshots": 60,
+    "hairstyles": 4,
+    "model_sha256": "397cd41f23d5569ea11a964c7061f7bc65b304af8317b266ee27333212eec19e",
+    "model_bytes": 8360844,
+    "visible_triangles_default_hair_range": [
+      80772,
+      90744
+    ],
+    "performance": {
+      "seconds": 2.876776793,
+      "submittedFrames": 91,
+      "submissionFps": 31.63262447800204,
+      "note": "Emulator CPU frame submission rate, not physical device GPU presentation guarantee"
+    },
+    "cold_starts": 3,
+    "personal_photo_model_generation_connected": false,
+    "reference_back_views": "estimated",
+    "verified_on_physical_phone": false,
+    "first_image_verified_by_gpu_readback": true,
+    "test_emulator_closed": true,
+    "dedicated_qa_avd_removed": true,
+    "original_user_avd_preserved": true,
+    "avatar_id": "reference-mannequin-v2",
+    "independent_hollow_shells": 8,
+    "avatar_visibility_toggle_verified": true,
+    "body_masking_for_prepared_garments": false,
+    "fit_method": "sculpted_rest_shapes_with_bounded_collision_relaxation",
+    "cloth_physics": false,
+    "face_and_hair_bitmap_tool": "built-in image_gen",
+    "model_package": {
+      "path": "dist/aggrebeauty-stage-models-v2.zip",
+      "sha256": "b187a7fdee7a9babd6367731ba5b4d07de857bf16bc3d03e7280291506be1e8f"
+    }
   }
 }

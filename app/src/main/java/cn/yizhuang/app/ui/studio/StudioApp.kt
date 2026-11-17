@@ -33,6 +33,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
+import cn.yizhuang.app.ui.studio.stage.StageViewModel
 import cn.yizhuang.app.YizhuangApplication
 import cn.yizhuang.app.R
 import androidx.compose.ui.res.painterResource
@@ -44,7 +45,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable fun StudioApp(core: AppViewModel, user: UserProfile, vm: StudioViewModel = viewModel()) {
+@Composable fun StudioApp(core: AppViewModel, user: UserProfile, vm: StudioViewModel = viewModel(), stage: StageViewModel = viewModel()) {
     val context = LocalContext.current
     val app = context.applicationContext as YizhuangApplication
     val profile by vm.profile.collectAsStateWithLifecycle()
@@ -84,7 +85,7 @@ import kotlinx.coroutines.withContext
                         onAdd = { nav.navigate("editor/new") }, onEdit = { nav.navigate("editor/${it}") }, onProfile = { navigate("profile") },
                         onScene = { vm.set("scene", it); navigate("scenes") }, onAi = { chat = true }, onRetry = core::retryInventory) }
                     composable("scenes") { StudioScenes(vm, profile, { navigate("outfit") }, { nav.navigate("editor/new") }) }
-                    composable("outfit") { StudioOutfit(vm, profile) { nav.navigate("editor/new") } }
+                    composable("outfit") { StudioOutfit(vm, profile, onAdd = { nav.navigate("editor/new") }, stage = stage) }
                     composable("beauty") { StudioBeauty(vm, profile, { nav.navigate("look/${it.id}") }, { nav.navigate("editor/new") }) }
                     composable("profile") { StudioProfileScreen(vm, profile, user.gender, { core.saveGender(it) }, { navigate("home") },
                         { nav.navigate("look/${it.id}") }, { navigate("home"); core.saveGender(Gender.UNDISCLOSED) }) }

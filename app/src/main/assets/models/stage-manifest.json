@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "avatarId": "reference-mannequin-v2",
+  "modelFile": "studio_avatar_v2.glb",
+  "representation": "reference_approximation",
+  "backView": "estimated_from_front_reference",
+  "personalBodyReconstruction": false,
+  "referenceImage": "tools/stage-model/references/mannequin-reference.png",
+  "referenceSha256": "19aea3684e4de76d1ab70557a92dfa08d77abdac797495310f0cdb9892578f8f",
+  "avatarFeatures": [
+    "ivory_porcelain",
+    "adult_fashion_proportions",
+    "moulded_joint_seams",
+    "reference_long_black_wave",
+    "painted_reference_face"
+  ],
+  "garmentConstruction": "independent_continuous_hollow_shells",
+  "fitting": "bounded_collision_relaxation_of_sculpted_rest_shapes",
+  "garments": [
+    {
+      "itemId": "sample-oatmeal-top",
+      "nodeGroup": "garment_oatmeal_top",
+      "slot": "upper",
+      "hideBodyNodes": [],
+      "shell": {
+        "itemId": "sample-oatmeal-top",
+        "outerOpeningLoops": 4,
+        "wallThicknessMetres": 0.0026,
+        "manifoldSolidShell": true,
+        "materialVolume": 0.0010487993024512335,
+        "bodyTopologyCopied": false,
+        "fitMethod": "independent_rest_shape_with_bounded_collision_relaxation"
+      }
+    },
+    {
+      "itemId": "sample-yellow-cardigan",
+      "nodeGroup": "garment_yellow_cardigan",
+      "slot": "upper",
+      "hideBodyNodes": [],
+      "shell": {
+        "itemId": "sample-yellow-cardigan",
+        "outerOpeningLoops": 4,
+        "wallThicknessMetres": 0.0026,
+        "manifoldSolidShell": true,
+        "materialVolume": 0.0013153556073570982,
+        "bodyTopologyCopied": false,
+        "fitMethod": "independent_rest_shape_with_bounded_collision_relaxation"
+      }
+    },
+    {
+      "itemId": "sample-black-collar-top",
+      "nodeGroup": "garment_black_collar_top",
+      "slot": "upper",
+      "hideBodyNodes": [],
+      "shell": {
+        "itemId": "sample-black-collar-top",
+        "outerOpeningLoops": 4,
+        "wallThicknessMetres": 0.0018,
+        "manifoldSolidShell": true,
+        "materialVolume": 0.0008452858918315279,
+        "bodyTopologyCopied": false,
+        "fitMethod": "independent_rest_shape_with_bounded_collision_relaxation"
+      }
+    },
+    {
+      "itemId": "sample-ivory-trousers",
+      "nodeGroup": "garment_ivory_trousers",
+      "slot": "lower",
+      "hideBodyNodes": [],
+      "shell": {
+        "itemId": "sample-ivory-trousers",
+        "outerOpeningLoops": 3,
+        "wallThicknessMetres": 0.002,
+        "manifoldSolidShell": true,
+        "materialVolume": 0.0018842551529228947,
+        "bodyTopologyCopied": false,
+        "fitMethod": "independent_rest_shape_with_bounded_collision_relaxation"
+      }
+    },
+    {
+      "itemId": "sample-lace-jeans",
+      "nodeGroup": "garment_lace_jeans",
+      "slot": "lower",
+      "hideBodyNodes": [],
+      "shell": {
+        "itemId": "sample-lace-jeans",
+        "outerOpeningLoops": 3,
+        "wallThicknessMetres": 0.0017,
+        "manifoldSolidShell": true,
+        "materialVolume": 0.0016048227482648011,
+        "bodyTopologyCopied": false,
+        "fitMethod": "independent_rest_shape_with_bounded_collision_relaxation"
+      }
+    },
+    {
+      "itemId": "sample-brown-asymmetric-skirt",
+      "nodeGroup": "garment_brown_asymmetric_skirt",
+      "slot": "lower",
+      "hideBodyNodes": [],
+      "shell": {
+        "itemId": "sample-brown-asymmetric-skirt",
+        "outerOpeningLoops": 2,
+        "wallThicknessMetres": 0.0019,
+        "manifoldSolidShell": true,
+        "materialVolume": 0.0009071941364933671,
+        "bodyTopologyCopied": false,
+        "fitMethod": "independent_rest_shape_with_bounded_collision_relaxation"
+      }
+    },
+    {
+      "itemId": "sample-plaid-ruffle-skirt",
+      "nodeGroup": "garment_plaid_ruffle_skirt",
+      "slot": "lower",
+      "hideBodyNodes": [],
+      "shell": {
+        "itemId": "sample-plaid-ruffle-skirt",
+        "outerOpeningLoops": 2,
+        "wallThicknessMetres": 0.0019,
+        "manifoldSolidShell": true,
+        "materialVolume": 0.0006896667107959213,
+        "bodyTopologyCopied": false,
+        "fitMethod": "independent_rest_shape_with_bounded_collision_relaxation"
+      }
+    },
+    {
+      "itemId": "sample-charcoal-pleated-skirt",
+      "nodeGroup": "garment_charcoal_pleated_skirt",
+      "slot": "lower",
+      "hideBodyNodes": [],
+      "shell": {
+        "itemId": "sample-charcoal-pleated-skirt",
+        "outerOpeningLoops": 2,
+        "wallThicknessMetres": 0.0019,
+        "manifoldSolidShell": true,
+        "materialVolume": 0.0014574407321479661,
+        "bodyTopologyCopied": false,
+        "fitMethod": "independent_rest_shape_with_bounded_collision_relaxation"
+      }
+    }
+  ],
+  "hairNodes": [
+    "hair_reference_wave",
+    "hair_bun",
+    "hair_bob",
+    "hair_curtain"
+  ],
+  "baseUpperNode": "base_upper",
+  "baseLowerNode": "base_lower",
+  "modelSha256": "397cd41f23d5569ea11a964c7061f7bc65b304af8317b266ee27333212eec19e"
+}
