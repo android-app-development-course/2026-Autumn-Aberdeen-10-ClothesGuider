@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<style>html{visibility:hidden}</style>
+<script src="/web/app-account.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AggreBeauty 衣妆有度 · 3D镂空立体衣橱与小舞台换装</title>
@@ -332,8 +334,8 @@
             <button class="chip" data-icat="top">上装</button>
             <button class="chip" data-icat="dress">连衣裙</button>
             <button class="chip" data-icat="bottom">裤装·半裙</button>
-            
-            
+
+
           </div>
           <div class="items-3-grid" id="homeItemsGrid"></div>
         </section>
@@ -583,6 +585,7 @@
 </main>
 
 <script>
+  function safeText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   let currentScreen = 'screen-home', aiName = '小依', itemCat = 'all', topIdx = 2, botIdx = 2;
   let currentHair = 'clavicle', loggedIn = true, isVip = false, maxQuota = 40, remQuota = 40;
 
@@ -634,15 +637,8 @@
     botRotList = botRotList.filter(b => b.name !== removed.name);
     if (topIdx >= topRotList.length) topIdx = 0;
     if (botIdx >= botRotList.length) botIdx = 0;
-    
-  document.getElementById('newGarmentFile').addEventListener('change', e => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    make3DCutout(f, (url) => {
-      document.getElementById('cutoutPreviewImg').src = url;
-      document.getElementById('cutoutPreviewWrap').style.display = 'block';
-    });
-  });
+
+
 
   renderItems();
     if (topRotList.length && botRotList.length) updateStageTryOn();
@@ -651,36 +647,10 @@
   document.querySelectorAll('#itemCatRow .chip').forEach(c => c.addEventListener('click', () => {
     document.querySelectorAll('#itemCatRow .chip').forEach(x => x.classList.remove('active'));
     c.classList.add('active'); itemCat = c.dataset.icat; 
-  document.querySelectorAll("#genderBar button").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll("#genderBar button").forEach(x => x.classList.remove("active"));
-    b.classList.add("active");
-    showToast("已切换：" + b.textContent + "模式");
-  }));
-  document.getElementById("btnPhotoMode").addEventListener("click", function() {
-    this.classList.add("active"); document.getElementById("btnTagMode").classList.remove("active");
-    document.getElementById("photoUploadArea").style.display = "block";
-    document.getElementById("makeupFaceGrid").style.display = "none";
-  });
-  document.getElementById("btnTagMode").addEventListener("click", function() {
-    this.classList.add("active"); document.getElementById("btnPhotoMode").classList.remove("active");
-    document.getElementById("photoUploadArea").style.display = "none";
-    document.getElementById("makeupFaceGrid").style.display = "grid";
-  });
-  document.getElementById("faceFile").addEventListener("change", e => {
-    const f = e.target.files?.[0]; if (!f) return;
-    const img = document.getElementById("facePrev"); img.src = URL.createObjectURL(f); img.style.display = "block";
-    showToast("照片已加载，已提取五官特征");
-  });
 
-  
-  document.getElementById('newGarmentFile').addEventListener('change', e => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    make3DCutout(f, (url) => {
-      document.getElementById('cutoutPreviewImg').src = url;
-      document.getElementById('cutoutPreviewWrap').style.display = 'block';
-    });
-  });
+
+
+
 
   renderItems();
   }));
@@ -725,11 +695,11 @@
     // Render 3D Rotators
     document.getElementById('topRotator').innerHTML = [-1, 0, 1].map(off => {
       const i = (topIdx + off + topRotList.length) % topRotList.length;
-      return `<div class="c3d-card ${off===0?'center':''}" onclick="setTop(${i})"><img src="${topRotList[i].img}"><span>${topRotList[i].name}</span></div>`;
+      return `<div class="c3d-card ${off===0?'center':''}" onclick="setTop(${i})"><img src="${topRotList[i].img}"><span>${safeText(topRotList[i].name)}</span></div>`;
     }).join('');
     document.getElementById('botRotator').innerHTML = [-1, 0, 1].map(off => {
       const i = (botIdx + off + botRotList.length) % botRotList.length;
-      return `<div class="c3d-card ${off===0?'center':''}" onclick="setBot(${i})"><img src="${botRotList[i].img}"><span>${botRotList[i].name}</span></div>`;
+      return `<div class="c3d-card ${off===0?'center':''}" onclick="setBot(${i})"><img src="${botRotList[i].img}"><span>${safeText(botRotList[i].name)}</span></div>`;
     }).join('');
   }
   window.rotateTop = d => { topIdx = (topIdx + d + topRotList.length) % topRotList.length; updateStageTryOn(); };
@@ -757,7 +727,10 @@
   function make3DCutout(file, cb) {
     if (!file) { cb('data:image/png;base64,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'); return; }
     const img = new Image();
+    const imageUrl = URL.createObjectURL(file);
+    img.onerror = () => { URL.revokeObjectURL(imageUrl); showToast('图片无法读取，请重新选择有效的 JPG 或 PNG 图片'); };
     img.onload = () => {
+      URL.revokeObjectURL(imageUrl);
       const c = document.createElement('canvas');
       const maxS = 240;
       const ratio = Math.min(maxS / img.width, maxS / img.height, 1);
@@ -775,35 +748,36 @@
       ctx.putImageData(imgData, 0, 0);
       cb(c.toDataURL('image/png'));
     };
-    img.src = URL.createObjectURL(file);
+    img.src = imageUrl;
   }
   document.getElementById('confirmUploadBtn').addEventListener('click', () => {
     const name = document.getElementById('newGarmentName').value.trim() || '自定义单品';
     const cat = document.getElementById('newGarmentCat').value;
     const labelMap = { top:'上装', dress:'连衣裙', bottom:'裤装·半裙' };
     const file = document.getElementById('newGarmentFile').files?.[0];
-    make3DCutout(file, (cutoutUrl) => {
+    if (!file) { showToast('请先选择一张衣物照片'); return; }
+    make3DCutout(file, async (cutoutUrl) => {
       itemsDb.unshift({ cat, label:labelMap[cat], name, img:cutoutUrl, mul:false });
       if (cat === 'bottom') { botRotList.unshift({ name, img:cutoutUrl }); botIdx = 0; }
       else { topRotList.unshift({ name, img:cutoutUrl, isDress:(cat==='dress') }); topIdx = 0; }
-      
-  document.getElementById('newGarmentFile').addEventListener('change', e => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    make3DCutout(f, (url) => {
-      document.getElementById('cutoutPreviewImg').src = url;
-      document.getElementById('cutoutPreviewWrap').style.display = 'block';
-    });
-  });
+
+
 
   renderItems(); updateStageTryOn();
+      try { await window.persistAccount?.(); } catch (error) { showToast(error.message); return; }
       document.getElementById('uploadSheet').classList.remove('open');
       showToast(`已生成 3D 镂空立体图「${name}」`);
     });
   });
-    topRotList.unshift({ name, img:url, isDress:false });
-    topIdx = 0;
-    
+
+
+
+
+
+
+
+  renderItems(); updateStageTryOn();
+
   document.querySelectorAll("#genderBar button").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll("#genderBar button").forEach(x => x.classList.remove("active"));
     b.classList.add("active");
@@ -824,19 +798,6 @@
     const img = document.getElementById("facePrev"); img.src = URL.createObjectURL(f); img.style.display = "block";
     showToast("照片已加载，已提取五官特征");
   });
-
-  
-  document.getElementById('newGarmentFile').addEventListener('change', e => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    make3DCutout(f, (url) => {
-      document.getElementById('cutoutPreviewImg').src = url;
-      document.getElementById('cutoutPreviewWrap').style.display = 'block';
-    });
-  });
-
-  renderItems(); updateStageTryOn();
-
   // Dynamic Face-Tailored + Top 5% Recent (2025.6+) Tutorials for ANY Input
   function getUserFaceSummary() {
     const picked = Array.from(document.querySelectorAll('#makeupFaceGrid select')).map(s => s.value).filter(v => v !== '不确定');
@@ -871,7 +832,7 @@
     document.getElementById('quotaChip').textContent = `剩 ${remQuota} 次`;
     document.getElementById('drawerQuotaTxt').textContent = `今日剩余对话：${remQuota} / ${maxQuota} 次${isVip ? '（会员版）' : '（免费版）'}`;
   }
-  window.sendChat = function(txt) {
+  window.sendChat = function(txt) { txt = safeText(txt);
     const log = document.getElementById('chatLog');
     if (remQuota <= 0) {
       log.innerHTML += `<div class="msg user">${txt}</div><div class="msg ai">⚠️ 今日 ${maxQuota} 次免费额度已用完，开通「增值会员 ¥12/月」升级至每日 150 次。</div>`;
@@ -903,37 +864,18 @@
   window.syncFace = (k,v) => { document.querySelectorAll(`select[data-fkey="${k}"]`).forEach(s=>s.value=v); showToast(`已同步：${v}`); };
   document.getElementById('tabMakeupBtn').addEventListener('click', function(){this.classList.add('active');document.getElementById('tabSkinBtn').classList.remove('active');document.getElementById('makeupSubPanel').style.display='block';document.getElementById('skinSubPanel').style.display='none';});
   document.getElementById('tabSkinBtn').addEventListener('click', function(){this.classList.add('active');document.getElementById('tabMakeupBtn').classList.remove('active');document.getElementById('makeupSubPanel').style.display='none';document.getElementById('skinSubPanel').style.display='block';});
-  document.getElementById('saveUserInfoBtn').addEventListener('click', () => { aiName = document.getElementById('aiNameInput').value.trim() || '小依'; document.getElementById('homeUserTitle').textContent = `下午好，${document.getElementById('userNickInput').value.trim()||'林悦'}`; showToast('信息已保存'); });
-  document.getElementById('authBtn').addEventListener('click', function() { loggedIn = !loggedIn; this.textContent = loggedIn ? '已登录 · 点击退出' : '未登录 · 点击登录'; });
+  document.getElementById('saveUserInfoBtn').addEventListener('click', () => { aiName = safeText(document.getElementById('aiNameInput').value.trim() || '小依'); document.getElementById('homeUserTitle').textContent = `下午好，${document.getElementById('userNickInput').value.trim()||'林悦'}`; showToast('信息已保存'); });
+  document.getElementById('authBtn').addEventListener('click', () => window.accountLogout());
   ['inH','inW','inBust','inWaist','inHip'].forEach(id => document.getElementById(id).addEventListener('input', () => {
     const h = +document.getElementById('inH').value||165, w = +document.getElementById('inW').value||50;
     document.getElementById('modelRig').style.transform = `scale(${Math.max(0.84,Math.min(1.2,0.86+(w-44)*0.006)).toFixed(3)}, ${Math.max(0.86,Math.min(1.14,h/165)).toFixed(3)})`;
   }));
   window.pickQuickScene = n => switchScreen('screen-scenes');
 
-  
-  document.querySelectorAll("#genderBar button").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll("#genderBar button").forEach(x => x.classList.remove("active"));
-    b.classList.add("active");
-    showToast("已切换：" + b.textContent + "模式");
-  }));
-  document.getElementById("btnPhotoMode").addEventListener("click", function() {
-    this.classList.add("active"); document.getElementById("btnTagMode").classList.remove("active");
-    document.getElementById("photoUploadArea").style.display = "block";
-    document.getElementById("makeupFaceGrid").style.display = "none";
-  });
-  document.getElementById("btnTagMode").addEventListener("click", function() {
-    this.classList.add("active"); document.getElementById("btnPhotoMode").classList.remove("active");
-    document.getElementById("photoUploadArea").style.display = "none";
-    document.getElementById("makeupFaceGrid").style.display = "grid";
-  });
-  document.getElementById("faceFile").addEventListener("change", e => {
-    const f = e.target.files?.[0]; if (!f) return;
-    const img = document.getElementById("facePrev"); img.src = URL.createObjectURL(f); img.style.display = "block";
-    showToast("照片已加载，已提取五官特征");
-  });
 
-  
+
+
+
   document.getElementById('newGarmentFile').addEventListener('change', e => {
     const f = e.target.files?.[0];
     if (!f) return;
