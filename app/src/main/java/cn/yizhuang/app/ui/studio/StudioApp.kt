@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -74,8 +75,26 @@ import kotlinx.coroutines.withContext
     LaunchedEffect(vm) { for (message in vm.events) { toast = message; delay(2000); toast = "" } }
     CompositionLocalProvider(LocalStudioBackdrop provides backdropImage?.let { StudioBackdrop(it, windowSize) }) {
     Box(Modifier.fillMaxSize().onSizeChanged { windowSize = it }.background(StudioColors.Cream)) {
-        AsyncImage("file:///android_asset/reference/asset_00.jpg", null,
-            Modifier.fillMaxSize().then(if (route != "home" && !editor) Modifier.blur(8.dp).graphicsLayer { scaleX = 1.03f; scaleY = 1.03f } else Modifier),
+        // Compose blur is unavailable before Android 12. Enlarge a small filtered
+        // copy on those devices to soften the background without blurring controls.
+        val legacyBlur = !editor && android.os.Build.VERSION.SDK_INT < 31
+        val softBackdrop by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, backdropImage) {
+            val source = backdropImage ?: return@produceState
+            if (android.os.Build.VERSION.SDK_INT < 31) {
+                value = withContext(Dispatchers.Default) {
+                    android.graphics.Bitmap.createScaledBitmap(
+                        source.asAndroidBitmap(), 28, (28 * source.height / source.width).coerceAtLeast(1), true
+                    ).asImageBitmap()
+                }
+            }
+        }
+        if (legacyBlur) {
+            softBackdrop?.let {
+                Image(it, null, Modifier.fillMaxSize(), alignment = Alignment.TopCenter,
+                    contentScale = ContentScale.Crop, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+            }
+        } else AsyncImage("file:///android_asset/reference/asset_00.jpg", null,
+            Modifier.fillMaxSize().then(if (!editor) Modifier.blur(8.dp).graphicsLayer { scaleX = 1.03f; scaleY = 1.03f } else Modifier),
             alignment = Alignment.TopCenter, contentScale = ContentScale.Crop)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x1AFAF5EE), Color(0x85F6EFE6), Color(0xDBF4EDE4)))))
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
