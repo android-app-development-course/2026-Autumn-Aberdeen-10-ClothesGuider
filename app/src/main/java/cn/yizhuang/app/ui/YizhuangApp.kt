@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -18,8 +19,18 @@ import cn.yizhuang.app.YizhuangApplication
 import cn.yizhuang.app.ui.studio.StudioApp
 import cn.yizhuang.app.ui.studio.StudioViewModel
 import cn.yizhuang.app.ui.studio.stage.StageViewModel
+import kotlinx.coroutines.delay
 
 @Composable fun YizhuangApp(auth: AccountViewModel = viewModel()) {
+    var launching by rememberSaveable { mutableStateOf(true) }
+    if (launching) {
+        LaunchedEffect(Unit) {
+            delay(3000)
+            launching = false
+        }
+        LaunchScreen()
+        return
+    }
     val state by auth.state.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val app = LocalContext.current.applicationContext as YizhuangApplication

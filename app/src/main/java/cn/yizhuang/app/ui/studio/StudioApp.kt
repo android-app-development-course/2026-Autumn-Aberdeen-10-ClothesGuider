@@ -1,5 +1,6 @@
 package cn.yizhuang.app.ui.studio
 
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -17,8 +18,10 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -38,7 +41,6 @@ import cn.yizhuang.app.R
 import androidx.compose.ui.res.painterResource
 import cn.yizhuang.app.data.*
 import cn.yizhuang.app.ui.*
-import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -71,16 +73,35 @@ import kotlinx.coroutines.withContext
     val backdropImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null) {
         value = withContext(Dispatchers.IO) { context.assets.open("reference/asset_00.jpg").use { android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 })?.asImageBitmap() } }
     }
+    // Android versions below 12 need a softened bitmap in place of Compose blur.
+    val legacyBlur = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+    val softBackdrop by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, backdropImage) {
+        val source = backdropImage ?: return@produceState
+        if (legacyBlur) {
+            value = withContext(Dispatchers.Default) {
+                android.graphics.Bitmap.createScaledBitmap(
+                    source.asAndroidBitmap(), 28, (28 * source.height / source.width).coerceAtLeast(1), true
+                ).asImageBitmap()
+            }
+        }
+    }
+    val background = if (legacyBlur) softBackdrop else backdropImage
     fun navigate(target: String) {
         fun perform() { nav.navigate(target) { popUpTo(nav.graph.findStartDestination().id); launchSingleTop = true } }
         if (tutorial && currentLook != null) vm.leaveTutorial(currentLook, ::perform) else perform()
     }
     LaunchedEffect(vm) { for (message in vm.events) { toast = message; delay(2000); toast = "" } }
-    CompositionLocalProvider(LocalStudioBackdrop provides backdropImage?.let { StudioBackdrop(it, windowSize) }) {
+    CompositionLocalProvider(LocalStudioBackdrop provides background?.let { StudioBackdrop(it, windowSize) }) {
     Box(Modifier.fillMaxSize().onSizeChanged { windowSize = it }.background(StudioColors.Cream)) {
-        backdropImage?.let { androidx.compose.foundation.Image(it, null,
-            Modifier.fillMaxSize().blur(8.dp).graphicsLayer { scaleX = 1.03f; scaleY = 1.03f },
-            alignment = Alignment.TopCenter, contentScale = ContentScale.Crop) }
+        background?.let {
+            Image(it, null,
+                Modifier.fillMaxSize().then(if (legacyBlur) Modifier else Modifier.blur(8.dp).graphicsLayer {
+                    scaleX = 1.03f
+                    scaleY = 1.03f
+                }),
+                alignment = Alignment.TopCenter, contentScale = ContentScale.Crop,
+                filterQuality = if (legacyBlur) FilterQuality.High else FilterQuality.Low)
+        }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x1AFAF5EE), Color(0x85F6EFE6), Color(0xDBF4EDE4)))))
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Box(Modifier.weight(1f)) {
