@@ -17,13 +17,14 @@
 </p>
 
 <p align="center">
-  <img alt="版本 0.1.0" src="https://img.shields.io/badge/Version-0.1.0-866345?style=flat-square" />
+  <img alt="版本 0.3.0" src="https://img.shields.io/badge/Version-0.3.0-866345?style=flat-square" />
   <img alt="Android 8.0 及以上" src="https://img.shields.io/badge/Android-8.0%2B-6E523A?style=flat-square&logo=android&logoColor=white" />
   <img alt="本地优先" src="https://img.shields.io/badge/Local--first-4D7257?style=flat-square" />
   <img alt="Kotlin 与 Jetpack Compose" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7B667D?style=flat-square&logo=kotlin&logoColor=white" />
 </p>
 
 <p align="center">
+  <a href="https://github.com/android-app-development-course/2026-Autumn-Aberdeen-10-ClothesGuider/releases/tag/v0.3.0-demo">下载 Android APK</a> ·
   <a href="#核心功能">核心功能</a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="#可选的-ai-服务">AI 服务</a> ·
@@ -110,6 +111,8 @@
 
 ### Android 版（推荐）
 
+直接前往 [v0.3.0-demo 发布页](https://github.com/android-app-development-course/2026-Autumn-Aberdeen-10-ClothesGuider/releases/tag/v0.3.0-demo) 下载 Debug APK，即可在兼容的 Android 手机上安装体验。
+
 在 Android Studio 中打开项目根目录，配置 **JDK 17、Android SDK 36**，选择模拟器或已连接的 Android 手机，点击 **Run**。应用兼容 Android 8.0（API 26）及以上版本。
 
 也可以通过终端构建并安装 Debug APK。
@@ -148,7 +151,7 @@ Windows 也可双击 `start-web.cmd`。服务启动后在浏览器访问 `http:/
 
 ## 当前版本
 
-当前为 **0.1.0 Android 可体验版本**，包含本地衣橱、搭配建议、2D 搭配示意、图文教程、用品检查、肤质记录、收藏与偏好管理。
+当前为 **0.3.0 Android 可体验版本**，包含本地衣橱、搭配建议、2D 搭配示意、图文教程、用品检查、肤质记录、收藏与偏好管理。
 
 后续能力包括真实虚拟试衣、跨设备衣橱同步、完整照片识别、实时教程及商品数据。外部视频由相应平台提供，用品推荐目前以类别和替代建议为主。
 
