@@ -21,6 +21,8 @@ class StageFlowTest {
             app.database.clearAllTables()
             app.profiles.save(Gender.UNDISCLOSED, true)
         }
+        compose.waitUntil(20_000) { compose.onAllNodesWithText("先逛逛").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("先逛逛").performScrollTo().performClick()
         val tops = StudioCatalog.samples.filter { it.category == Category.TOP }
         val bottoms = StudioCatalog.samples.filter { it.category == Category.BOTTOM }
         fun awaitPair(top: SampleGarment, bottom: SampleGarment) {

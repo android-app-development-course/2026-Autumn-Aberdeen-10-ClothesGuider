@@ -34,7 +34,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
 import cn.yizhuang.app.ui.studio.stage.StageViewModel
-import cn.yizhuang.app.YizhuangApplication
 import cn.yizhuang.app.R
 import androidx.compose.ui.res.painterResource
 import cn.yizhuang.app.data.*
@@ -45,9 +44,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable fun StudioApp(core: AppViewModel, user: UserProfile, vm: StudioViewModel = viewModel(), stage: StageViewModel = viewModel()) {
+@Composable fun StudioApp(core: AppViewModel, user: UserProfile, vm: StudioViewModel, stage: StageViewModel, accountLabel: String, onAccount: () -> Unit) {
     val context = LocalContext.current
-    val app = context.applicationContext as YizhuangApplication
     val profile by vm.profile.collectAsStateWithLifecycle()
     val inventory by core.inventory.collectAsStateWithLifecycle()
     val delayed by vm.delayed.collectAsStateWithLifecycle()
@@ -62,10 +60,16 @@ import kotlinx.coroutines.withContext
     val tutorial = route.startsWith("tutorial")
     // A dismissed dialog can leave the platform's visibility flag set with zero IME height.
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val showPeekBot = !editor && !keyboardVisible && route != "home" && route != "outfit"
+    val bottomInset = when {
+        editor || keyboardVisible -> 0.dp
+        showPeekBot -> 146.dp
+        else -> 76.dp
+    }
     val currentLook = StudioCatalog.looks.firstOrNull { it.id == entry?.arguments?.getString("lookId") }
     var windowSize by remember { mutableStateOf(IntSize.Zero) }
     val backdropImage by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null) {
-        value = withContext(Dispatchers.IO) { context.assets.open("reference/asset_00.jpg").use { android.graphics.BitmapFactory.decodeStream(it).asImageBitmap() } }
+        value = withContext(Dispatchers.IO) { context.assets.open("reference/asset_00.jpg").use { android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 })?.asImageBitmap() } }
     }
     fun navigate(target: String) {
         fun perform() { nav.navigate(target) { popUpTo(nav.graph.findStartDestination().id); launchSingleTop = true } }
@@ -74,13 +78,13 @@ import kotlinx.coroutines.withContext
     LaunchedEffect(vm) { for (message in vm.events) { toast = message; delay(2000); toast = "" } }
     CompositionLocalProvider(LocalStudioBackdrop provides backdropImage?.let { StudioBackdrop(it, windowSize) }) {
     Box(Modifier.fillMaxSize().onSizeChanged { windowSize = it }.background(StudioColors.Cream)) {
-        AsyncImage("file:///android_asset/reference/asset_00.jpg", null,
-            Modifier.fillMaxSize().then(if (route != "home" && !editor) Modifier.blur(8.dp).graphicsLayer { scaleX = 1.03f; scaleY = 1.03f } else Modifier),
-            alignment = Alignment.TopCenter, contentScale = ContentScale.Crop)
+        backdropImage?.let { androidx.compose.foundation.Image(it, null,
+            Modifier.fillMaxSize().blur(8.dp).graphicsLayer { scaleX = 1.03f; scaleY = 1.03f },
+            alignment = Alignment.TopCenter, contentScale = ContentScale.Crop) }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x1AFAF5EE), Color(0x85F6EFE6), Color(0xDBF4EDE4)))))
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Box(Modifier.weight(1f)) {
-                NavHost(nav, startDestination = "home", modifier = Modifier.fillMaxSize()) {
+                NavHost(nav, startDestination = "home", modifier = Modifier.fillMaxSize().padding(bottom = bottomInset)) {
                     composable("home") { StudioHome(vm, profile, inventory, user.gender, { core.saveGender(it) },
                         onAdd = { nav.navigate("editor/new") }, onEdit = { nav.navigate("editor/${it}") }, onProfile = { navigate("profile") },
                         onScene = { vm.set("scene", it); navigate("scenes") }, onAi = { chat = true }, onRetry = core::retryInventory) }
@@ -89,7 +93,7 @@ import kotlinx.coroutines.withContext
                         StudioOutfit(vm, onAdd = { nav.navigate("editor/new") }, onAsk = { chat = true }, stage = stage)
                     }
                     composable("beauty") { StudioBeauty(vm, profile, { nav.navigate("look/${it.id}") }, { nav.navigate("editor/new") }) }
-                    composable("profile") { StudioProfileScreen(vm, profile, user.gender, { core.saveGender(it) }, { navigate("home") },
+                    composable("profile") { StudioProfileScreen(vm, profile, accountLabel, onAccount, user.gender, { core.saveGender(it) }, { navigate("home") },
                         { nav.navigate("look/${it.id}") }, { navigate("home"); core.saveGender(Gender.UNDISCLOSED) }) }
                     composable("look/{lookId}") { backStack ->
                         StudioCatalog.looks.firstOrNull { it.id == backStack.arguments?.getString("lookId") }?.let { look ->
@@ -105,14 +109,14 @@ import kotlinx.coroutines.withContext
                         StudioHome(vm, profile, inventory, user.gender, { core.saveGender(it) }, { nav.navigate("editor/new") },
                             { nav.navigate("editor/$it") }, { navigate("profile") }, { vm.set("scene", it); navigate("scenes") }, { chat = true }, core::retryInventory)
                         val editorVm: EditorViewModel = viewModel(viewModelStoreOwner = editorEntry, factory = viewModelFactory {
-                            initializer { EditorViewModel(createSavedStateHandle(), app.inventory, editorEntry.arguments?.getString("itemId")) }
+                            initializer { EditorViewModel(createSavedStateHandle(), core.library.inventory, editorEntry.arguments?.getString("itemId")) }
                         })
-                        StudioEditor(editorVm, app.inventory.images, { nav.popBackStack() }, { nav.popBackStack(); navigate("home") })
+                        StudioEditor(editorVm, core.library.inventory.images, { nav.popBackStack() }, { nav.popBackStack(); navigate("home") })
                     }
                 }
                 if (!editor && !keyboardVisible) {
                     Row(Modifier.align(Alignment.BottomCenter).padding(start = 14.dp, end = 14.dp, bottom = 12.dp).fillMaxWidth().height(56.dp)
-                        .clip(CircleShape).background(Color.White.copy(alpha = .85f)).border(1.dp, Color.White.copy(alpha = .88f), CircleShape)
+                        .clip(CircleShape).background(Color(0xFFFBF8F3)).border(1.dp, Color.White, CircleShape)
                         .padding(horizontal = 6.dp, vertical = 4.dp)) {
                         val icons = listOf(R.drawable.ic_studio_home, R.drawable.ic_studio_scenes, R.drawable.ic_studio_outfit, R.drawable.ic_studio_beauty, R.drawable.ic_studio_profile)
                         listOf("home" to StudioCopy.App001, "scenes" to StudioCopy.App002, "outfit" to StudioCopy.App003, "beauty" to StudioCopy.App004, "profile" to StudioCopy.App005).forEachIndexed { index, (target, label) ->
@@ -124,8 +128,8 @@ import kotlinx.coroutines.withContext
                             }
                         }
                     }
-                    if (route != "home" && route != "outfit") {
-                        StudioPeekBot(Modifier.align(Alignment.BottomEnd).padding(bottom = 88.dp).offset(x = 32.dp)) { chat = true }
+                    if (showPeekBot) {
+                        StudioPeekBot(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 82.dp)) { chat = true }
                     }
                 }
                 if (loadError) GlassCard(Modifier.align(Alignment.TopCenter).padding(14.dp)) { SText(StudioCopy.App006); SmallAction(StudioCopy.App007, onClick = vm::retryLoad) }
@@ -134,7 +138,7 @@ import kotlinx.coroutines.withContext
             }
         }
         if (!keyboardVisible) Box(Modifier.align(Alignment.TopCenter).padding(top = 11.dp).clip(CircleShape).background(Color(0xFF1D1A17)).clickable { chat = true }.padding(horizontal = 10.dp, vertical = 5.dp)) {
-            SText(StudioCopy.format(StudioCopy.App010, (if (profile.serviceUrl.isBlank() || profile.privateMode) StudioCopy.App008 else StudioCopy.App009), (vm.remaining(profile))), 8.5f, color = Color.White)
+            SText(if (profile.serviceUrl.isBlank() || profile.privateMode) StudioCopy.App008 else StudioCopy.App009, 8.5f, color = Color.White)
         }
     }
     }

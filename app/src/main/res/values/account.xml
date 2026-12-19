@@ -1,0 +1,31 @@
+<resources>
+    <string name="account_endpoint" translatable="false">http://127.0.0.1:8877</string>
+    <string name="account_welcome">欢迎回来</string>
+    <string name="account_create">创建你的账号</string>
+    <string name="account_intro">登录，开启你的专属衣橱</string>
+    <string name="account_name">账号</string>
+    <string name="account_password">密码</string>
+    <string name="account_confirm">确认密码</string>
+    <string name="account_nickname">昵称</string>
+    <string name="account_login">登录</string>
+    <string name="account_register">注册并进入</string>
+    <string name="account_new">还没有账号？立即注册</string>
+    <string name="account_existing">已有账号？返回登录</string>
+    <string name="account_guest">先逛逛</string>
+    <string name="account_local">访客可以继续使用本机原有衣橱。登录后的个人衣橱保存在这台设备上。</string>
+    <string name="account_logout">%1$s · 退出登录</string>
+    <string name="account_guest_login">访客 · 登录账号</string>
+    <string name="account_unavailable">暂时无法连接账号服务，请重试。也可以先以访客身份使用。</string>
+    <string name="account_logout_unavailable">退出失败，请检查账号服务后重试。</string>
+    <string name="account_exists">账号已注册，请返回登录。</string>
+    <string name="account_missing">这个账号还没有注册。</string>
+    <string name="account_wrong">密码不正确，还可以尝试 %1$d 次。</string>
+    <string name="account_locked">请在 %1$d 秒后重试。</string>
+    <string name="account_user_hint">账号需要 3–32 位字母、数字或下划线</string>
+    <string name="account_password_hint">密码需要 8–64 位</string>
+    <string name="account_nickname_hint">昵称需要 1–24 个字</string>
+    <string name="account_mismatch">两次输入的密码不一致。</string>
+    <string name="account_retry">重试连接</string>
+    <string name="account_working">正在连接…</string>
+    <string name="account_ok">知道了</string>
+</resources>

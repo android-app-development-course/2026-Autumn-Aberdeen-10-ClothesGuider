@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
@@ -36,17 +38,29 @@ import androidx.compose.ui.layout.ContentScale
 object StudioColors {
     val Ink = Color(0xFF2A241F)
     val Muted = Color(0xFF5F554C)
-    val Subtle = Color(0xFF8C8075)
-    val Wood = Color(0xFF9C7A5B)
+    val Subtle = Color(0xFF66584C)
+    val Wood = Color(0xFF866345)
     val Dark = Color(0xFF6E523A)
     val Mauve = Color(0xFF7B667D)
     val Cream = Color(0xFFF5EFE6)
 }
 
+internal object StudioControls {
+    val height = 48.dp
+    val horizontalPadding = 12.dp
+    val verticalPadding = 8.dp
+    val fieldShape = RoundedCornerShape(12.dp)
+    const val textSize = 13f
+    const val lineHeight = 17f
+    const val labelSize = 12f
+}
+
 @Composable fun SText(text: String, size: Float = 11.5f, bold: Boolean = false, color: Color = StudioColors.Ink,
-    modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE, lineHeight: Float = size * 1.2f) {
+    modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE, lineHeight: Float = size * 1.2f,
+    textAlign: TextAlign = TextAlign.Start) {
     Text(text = text, modifier = modifier, color = color, fontSize = size.sp, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
         lineHeight = lineHeight.sp, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+        textAlign = textAlign,
         style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false)))
 }
 
@@ -72,10 +86,13 @@ object StudioColors {
 }
 
 @Composable fun Chip(text: String, selected: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(modifier.clip(CircleShape).background(if (selected) StudioColors.Dark else Color.White.copy(alpha = .66f))
+    Box(modifier.defaultMinSize(minWidth = StudioControls.height, minHeight = StudioControls.height)
+        .clip(CircleShape).background(if (selected) StudioColors.Dark else Color.White.copy(alpha = .66f))
         .border(1.dp, if (selected) StudioColors.Dark else Color.White.copy(alpha = .88f), CircleShape)
-        .clickable(onClick = onClick).padding(horizontal = 11.dp, vertical = 5.dp), contentAlignment = Alignment.Center) {
-        SText(text, 11f, selected, if (selected) Color.White else StudioColors.Muted)
+        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center) {
+        SText(text, StudioControls.textSize, true, if (selected) Color.White else StudioColors.Muted,
+            lineHeight = StudioControls.lineHeight, textAlign = TextAlign.Center)
     }
 }
 
@@ -86,39 +103,61 @@ object StudioColors {
     }
 }
 
+@Composable internal fun ChipRow(options: List<String>, selected: String, modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        options.forEach { option -> Chip(option, option == selected, Modifier.weight(1f)) { onSelect(option) } }
+    }
+}
+
 @Composable fun CircleButton(label: String, modifier: Modifier = Modifier, size: Dp = 34.dp, onClick: () -> Unit) {
-    Box(modifier.size(size).shadow(4.dp, CircleShape).clip(CircleShape).background(Color.White.copy(alpha = .7f))
-        .border(1.dp, Color.White.copy(alpha = .88f), CircleShape).clickable(onClick = onClick), Alignment.Center) {
+    Box(modifier.size(maxOf(size, StudioControls.height)).shadow(4.dp, CircleShape).clip(CircleShape).background(Color.White.copy(alpha = .7f))
+        .border(1.dp, Color.White.copy(alpha = .88f), CircleShape).clickable(role = Role.Button, onClick = onClick), Alignment.Center) {
         SText(label, 15f)
     }
 }
 
 @Composable fun PrimaryAction(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    Box(modifier.fillMaxWidth().clip(CircleShape).background(StudioColors.Dark.copy(alpha = if (enabled) 1f else .45f))
-        .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp), Alignment.Center) {
-        SText(text, 12.5f, true, Color.White)
-    }
+    StudioAction(text, modifier.fillMaxWidth(), dark = true, enabled = enabled, onClick = onClick)
 }
 
 @Composable fun SmallAction(text: String, modifier: Modifier = Modifier, dark: Boolean = false, onClick: () -> Unit) {
-    Box(modifier.clip(CircleShape).background(if (dark) StudioColors.Dark else Color.White.copy(alpha = .92f))
-        .border(1.dp, StudioColors.Wood.copy(alpha = .3f), CircleShape).clickable(onClick = onClick)
-        .padding(horizontal = 10.dp, vertical = 6.dp), Alignment.Center) {
-        SText(text, 10.5f, true, if (dark) Color.White else StudioColors.Dark)
+    StudioAction(text, modifier, dark = dark, enabled = true, onClick = onClick)
+}
+
+/** The shared action treatment; width is determined by the surrounding layout. */
+@Composable private fun StudioAction(text: String, modifier: Modifier, dark: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val fill = if (dark) StudioColors.Dark.copy(alpha = if (enabled) 1f else .45f) else Color.White.copy(alpha = .92f)
+    Box(modifier.defaultMinSize(minWidth = 72.dp, minHeight = StudioControls.height)
+        .clip(CircleShape).background(fill)
+        .border(1.dp, if (dark) Color.Transparent else StudioColors.Dark.copy(alpha = .65f), CircleShape)
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        .padding(horizontal = StudioControls.horizontalPadding, vertical = StudioControls.verticalPadding), Alignment.Center) {
+        SText(text, StudioControls.textSize, true, if (dark) Color.White else StudioColors.Dark,
+            lineHeight = StudioControls.lineHeight, textAlign = TextAlign.Center)
     }
 }
 
 @Composable fun StudioField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier,
     numeric: Boolean = false, placeholder: String = "", singleLine: Boolean = true) {
+    val inputStyle = TextStyle(color = StudioColors.Ink, fontSize = StudioControls.textSize.sp,
+        lineHeight = StudioControls.lineHeight.sp, platformStyle = PlatformTextStyle(includeFontPadding = false))
     Column(modifier) {
-        if (label.isNotEmpty()) { SText(label, 11f, true, StudioColors.Muted); Spacer(Modifier.height(3.dp)) }
+        if (label.isNotEmpty()) { SText(label, StudioControls.labelSize, true, StudioColors.Muted); Spacer(Modifier.height(4.dp)) }
         BasicTextField(value, { onChange(it.take(if (singleLine) 300 else 2000)) },
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(Color.White.copy(alpha = .92f))
-                .border(1.dp, StudioColors.Wood.copy(alpha = .28f), RoundedCornerShape(11.dp))
-                .semantics { contentDescription = label.ifBlank { placeholder } }.padding(9.dp),
-            textStyle = TextStyle(color = StudioColors.Ink, fontSize = 11.5.sp, lineHeight = 17.sp),
+            Modifier.fillMaxWidth().clip(StudioControls.fieldShape).background(Color.White.copy(alpha = .92f))
+                .border(1.dp, StudioColors.Wood.copy(alpha = .28f), StudioControls.fieldShape)
+                .semantics { contentDescription = label.ifBlank { placeholder } },
+            textStyle = inputStyle,
             singleLine = singleLine, keyboardOptions = KeyboardOptions(keyboardType = if (numeric) KeyboardType.Decimal else KeyboardType.Text),
-            decorationBox = { inner -> Box { if (value.isEmpty()) SText(placeholder, color = StudioColors.Subtle); inner() } })
+            decorationBox = { inner ->
+                Box(Modifier.fillMaxWidth().heightIn(min = if (singleLine) StudioControls.height else 72.dp)
+                    .padding(horizontal = StudioControls.horizontalPadding, vertical = StudioControls.verticalPadding),
+                    contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart) {
+                    if (value.isEmpty()) Text(placeholder, style = inputStyle.copy(color = StudioColors.Subtle),
+                        maxLines = if (singleLine) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
+                    inner()
+                }
+            })
     }
 }
 
@@ -126,16 +165,19 @@ object StudioColors {
     onSelect: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Column(modifier) {
-        SText(label, 11f, true, StudioColors.Muted)
-        Spacer(Modifier.height(3.dp))
+        SText(label, StudioControls.labelSize, true, StudioColors.Muted)
+        Spacer(Modifier.height(4.dp))
         Box {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(Color.White.copy(alpha = .92f))
-                .border(1.dp, StudioColors.Wood.copy(alpha = .28f), RoundedCornerShape(11.dp))
-                .semantics { contentDescription = label }.clickable { expanded = true }.padding(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                SText(value, modifier = Modifier.weight(1f)); SText("⌄")
+            Row(Modifier.fillMaxWidth().heightIn(min = StudioControls.height).clip(StudioControls.fieldShape).background(Color.White.copy(alpha = .92f))
+                .border(1.dp, StudioColors.Wood.copy(alpha = .28f), StudioControls.fieldShape)
+                .semantics { contentDescription = label }.clickable(role = Role.Button) { expanded = true }
+                .padding(horizontal = StudioControls.horizontalPadding, vertical = StudioControls.verticalPadding),
+                horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                SText(value, StudioControls.textSize, modifier = Modifier.weight(1f), lineHeight = StudioControls.lineHeight)
+                SText("⌄", StudioControls.textSize, lineHeight = StudioControls.lineHeight)
             }
             DropdownMenu(expanded, { expanded = false }) {
-                options.forEach { option -> DropdownMenuItem(text = { SText(option, 13f) }, onClick = { onSelect(option); expanded = false }) }
+                options.forEach { option -> DropdownMenuItem(text = { SText(option, StudioControls.textSize, lineHeight = StudioControls.lineHeight) }, onClick = { onSelect(option); expanded = false }) }
             }
         }
     }
@@ -155,5 +197,5 @@ object StudioColors {
 }
 
 @Composable fun StudioPeekBot(modifier: Modifier = Modifier, onClick: () -> Unit) {
-    AssetImage("assistant_head.png", StudioCopy.Components001, modifier.size(80.dp, 68.dp).graphicsLayer { rotationZ = -14f }.clickable(onClick = onClick))
+    AssetImage("assistant_head.png", StudioCopy.Components001, modifier.size(62.dp, 60.dp).clickable(onClick = onClick))
 }

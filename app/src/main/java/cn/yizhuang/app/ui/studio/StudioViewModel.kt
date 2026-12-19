@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import cn.yizhuang.app.LocalLibrary
 import cn.yizhuang.app.YizhuangApplication
 import cn.yizhuang.app.data.*
 import cn.yizhuang.app.ui.LoadState
@@ -15,16 +16,22 @@ import org.json.JSONObject
 import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class StudioViewModel(application: Application) : AndroidViewModel(application) {
-    private val app = application as YizhuangApplication
-    private val repo = app.studio
+class StudioViewModel @JvmOverloads constructor(
+    application: Application,
+    val library: LocalLibrary = (application as YizhuangApplication).guest,
+    accountNickname: String? = null,
+) : AndroidViewModel(application) {
+    private val repo = library.studio
     private val gateway = AssistantGateway()
     private val retry = MutableStateFlow(0)
     val loadError = MutableStateFlow(false)
     private fun <T> observed(flow: Flow<T>, initial: T) = retry.flatMapLatest { flow.catch { loadError.value = true } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, initial)
-    val profile = observed(repo.profile, StudioProfile())
-    val inventory = observed(app.inventory.items, emptyList())
+    private val accountDefaults = StudioProfile(accountNickname?.let { mapOf("nickname" to it) }.orEmpty())
+    val profile = observed(repo.profile.map { local ->
+        if (local["nickname"].isBlank()) StudioProfile(local.values + accountDefaults.values) else local
+    }, accountDefaults)
+    val inventory = observed(library.inventory.items, emptyList())
     val messages = observed(repo.messages, emptyList())
     val favorites = observed(repo.favorites, emptyList())
     val preferences = observed(repo.preferences, emptyList())
@@ -62,6 +69,11 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         catch (_: Exception) { events.send(StudioCopy.ViewModel001) }
     } }
     fun set(key: String, value: String) = work { repo.set(key, value); if (key in setOf("scene", "style", "mode", "service_url")) recommendation.value = null }
+    fun recordSkin(result: String) = work {
+        val history = runCatching { JSONArray(repo.profile.first()["skin_history"]) }.getOrDefault(JSONArray())
+        history.put(JSONObject().put("time", java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))).put("result", result))
+        repo.setAll(mapOf("skin_result" to result, "skin_history" to history.toString()))
+    }
     fun saveInfo(values: Map<String, String>) = work {
         val age = values["age"].orEmpty()
         require(age.isBlank() || (age.toIntOrNull() ?: -1) in 1..120)
@@ -74,7 +86,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     }
     fun removePreference(id: String) = work { repo.removePreference(id); recommendation.value = null }
     fun clearPreferences() = work { repo.clearPreferences(); recommendation.value = null }
-    fun deleteItem(id: String) = work { app.inventory.delete(id); recommendation.value = null; events.send(StudioCopy.ViewModel003) }
+    fun deleteItem(id: String) = work { library.inventory.delete(id); recommendation.value = null; events.send(StudioCopy.ViewModel003) }
     fun hideSample(id: String) = set("hidden_samples", (profile.value["hidden_samples"].split('|') + id).distinct().joinToString("|"))
     fun resetSamples() = set("hidden_samples", "")
     fun generate(onDone: () -> Unit = {}) {
@@ -116,10 +128,10 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     fun closeDelayed() { delayed.value = emptyList(); delayedLookId.value = null }
     fun facePhoto(uri: Uri?) = work {
         val previous = profile.value["face_photo"]
-        val imported = uri?.let { app.inventory.images.import(it) }
+        val imported = uri?.let { library.inventory.images.import(it) }
         try { repo.set("face_photo", imported.orEmpty()) }
-        catch (e: Exception) { app.inventory.images.delete(imported); throw e }
-        app.inventory.images.delete(previous)
+        catch (e: Exception) { library.inventory.images.delete(imported); throw e }
+        library.inventory.images.delete(previous)
     }
     fun send(retry: ChatMessage? = null) {
         if (chatBusy.value) return
@@ -157,16 +169,16 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     }
     fun clearChat() = work { chatJob?.cancelAndJoin(); repo.clearChat(); privateMessages.value = emptyList(); draft.value = ""; repo.set("chat_draft", "") }
     fun clearPersonal() = work {
-        app.inventory.images.delete(profile.value["face_photo"])
+        library.inventory.images.delete(profile.value["face_photo"])
         listOf("height", "weight", "bust", "waist", "hip", "face_photo").forEach { repo.set(it, "") }
         faceFields.forEach { repo.set("face_${it.key}", "") }; events.send(StudioCopy.ViewModel013)
     }
     fun clearAll(onDone: () -> Unit) = work {
         chatJob?.cancelAndJoin()
         val images = inventory.value.mapNotNull { it.imageRef } + profile.value["face_photo"]
-        withContext(Dispatchers.IO) { app.database.clearAllTables() }
-        images.forEach { app.inventory.images.delete(it) }
-        app.profiles.clear()
+        withContext(Dispatchers.IO) { library.database.clearAllTables() }
+        images.forEach { library.inventory.images.delete(it) }
+        library.profiles.clear()
         privateMessages.value = emptyList(); recommendation.value = null; draft.value = ""; delayed.value = emptyList()
         onDone(); events.send(StudioCopy.ViewModel014)
     }

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import cn.yizhuang.app.LocalLibrary
 import cn.yizhuang.app.YizhuangApplication
 import cn.yizhuang.app.data.*
 import kotlinx.coroutines.CancellationException
@@ -11,8 +12,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-class StageViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
-    private val app = application as YizhuangApplication
+class StageViewModel @JvmOverloads constructor(application: Application, private val saved: SavedStateHandle, val library: LocalLibrary = (application as YizhuangApplication).guest) : AndroidViewModel(application) {
     val saveFailed = MutableStateFlow(false)
     private val restoredIds = saved.get<ArrayList<String>>("stage_choice_ids")
     val selection = MutableStateFlow(StageChoice())
@@ -25,7 +25,7 @@ class StageViewModel(application: Application, private val saved: SavedStateHand
     private val persistence = Channel<StageChoice>(Channel.CONFLATED)
     init {
         viewModelScope.launch {
-            val profile = try { app.studio.profile.first() }
+            val profile = try { library.studio.profile.first() }
             catch (e: CancellationException) { throw e }
             catch (_: Exception) { saveFailed.value = true; StudioProfile(emptyMap()) }
             val top = profile["stage_top"].ifBlank { null }
@@ -42,7 +42,7 @@ class StageViewModel(application: Application, private val saved: SavedStateHand
         }
         viewModelScope.launch {
             for (choice in persistence) {
-                try { app.studio.setAll(mapOf("stage_top" to choice.topId.orEmpty(), "stage_bottom" to choice.lowerId.orEmpty(),
+                try { library.studio.setAll(mapOf("stage_top" to choice.topId.orEmpty(), "stage_bottom" to choice.lowerId.orEmpty(),
                     "stage_last_upper" to lastUpper.orEmpty(), "stage_last_lower" to lastLower.orEmpty())); saveFailed.value = false }
                 catch (e: CancellationException) { throw e }
                 catch (_: Exception) { saveFailed.value = true }

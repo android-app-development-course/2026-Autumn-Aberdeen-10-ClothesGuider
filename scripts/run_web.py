@@ -1,8 +1,10 @@
 """Start the local website, then open its login screen in the default browser."""
+import json
 import os
 import sys
 import threading
 import webbrowser
+from urllib.request import urlopen
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 
@@ -16,6 +18,14 @@ if __name__ == "__main__":
     try:
         server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(Api()))
     except OSError:
+        try:
+            with urlopen(url + "health", timeout=2) as response:
+                if json.load(response).get("service") == "aggrebeauty":
+                    print("AggreBeauty website: " + url, flush=True)
+                    webbrowser.open(url)
+                    sys.exit(0)
+        except (OSError, ValueError):
+            pass
         print("Port %s is busy. Close the older server or set PORT to another port." % port)
         sys.exit(1)
     print("AggreBeauty website: " + url, flush=True)

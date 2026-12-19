@@ -21,9 +21,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cn.yizhuang.app.ui.studio.stage.StageViewModel
 import cn.yizhuang.app.ui.studio.stage.StudioStageView
 import cn.yizhuang.app.R
@@ -42,7 +42,7 @@ internal data class StudioGarment(val id: String, val name: String, val category
         StudioGarment(it.id, it.name, it.category, it.label, "file:///android_asset/reference/${it.asset}", true, it.description)
     } else inventory.map {
         StudioGarment(it.id, it.name, it.category, context.getString(it.category.label),
-            (context.applicationContext as cn.yizhuang.app.YizhuangApplication).inventory.images.resolve(it.imageRef))
+            vm.library.inventory.images.resolve(it.imageRef))
     }
 }
 
@@ -64,16 +64,19 @@ internal data class StudioGarment(val id: String, val name: String, val category
         if (garment.sample) (category == "all" || garment.category.name == category) && garment.name.contains(query.trim(), true)
         else garment.id in matchingIds
     }
-    LazyColumn(Modifier.fillMaxSize().testTag("studio_home"), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 94.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("studio_home"), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 16.dp)) {
         if (!searching) {
             item {
                 Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Row(Modifier.clip(CircleShape).background(Color.White.copy(alpha = .68f)).border(1.dp, Color.White.copy(alpha = .88f), CircleShape).padding(3.dp),
+                    Row(Modifier.weight(1f, fill = false).widthIn(max = 180.dp).fillMaxWidth().clip(CircleShape)
+                        .background(Color.White.copy(alpha = .68f)).border(1.dp, Color.White.copy(alpha = .88f), CircleShape).padding(3.dp),
                         horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         listOf(StudioCopy.Profile022 to Gender.WOMAN, StudioCopy.Profile023 to Gender.MAN, StudioCopy.Wardrobes001 to Gender.UNDISCLOSED).forEach { (label, value) ->
-                            Box(Modifier.clip(CircleShape).background(if (gender == value || (value == Gender.UNDISCLOSED && gender == Gender.OTHER)) StudioColors.Dark else Color.Transparent)
-                                .clickable { onGender(value) }.padding(horizontal = 10.dp, vertical = 4.dp)) {
-                                SText(label, 11f, true, if (gender == value || (value == Gender.UNDISCLOSED && gender == Gender.OTHER)) Color.White else StudioColors.Muted)
+                            Box(Modifier.weight(1f).clip(CircleShape).background(if (gender == value || (value == Gender.UNDISCLOSED && gender == Gender.OTHER)) StudioColors.Dark else Color.Transparent)
+                                .heightIn(min = StudioControls.height).clickable { onGender(value) }.padding(horizontal = 6.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center) {
+                                SText(label, StudioControls.textSize, true, if (gender == value || (value == Gender.UNDISCLOSED && gender == Gender.OTHER)) Color.White else StudioColors.Muted,
+                                    lineHeight = StudioControls.lineHeight, textAlign = TextAlign.Center)
                             }
                         }
                     }
@@ -99,12 +102,13 @@ internal data class StudioGarment(val id: String, val name: String, val category
                 }
             }
             item {
-                GlassCard(Modifier.padding(bottom = 11.dp), padding = 12.dp) {
-                    Row(Modifier.fillMaxWidth().padding(bottom = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        SText(StudioCopy.Wardrobes006, 13f, true)
-                        SText(StudioCopy.Wardrobes007, 11f, color = StudioColors.Subtle, modifier = Modifier.clickable { onScene(vm.scene) })
+                GlassCard(Modifier.padding(bottom = 8.dp), padding = 10.dp) {
+                    Row(Modifier.fillMaxWidth().padding(bottom = 3.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        SText(StudioCopy.Wardrobes006, 17f, true, modifier = Modifier.weight(1f))
+                        SmallAction(StudioCopy.Wardrobes007) { onScene(vm.scene) }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         StudioCatalog.scenes.forEachIndexed { index, scene ->
                             Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp)).background(Color.White.copy(alpha = .56f))
                                 .border(1.dp, Color.White.copy(alpha = .85f), RoundedCornerShape(15.dp)).clickable { onScene(scene) }.padding(vertical = 8.dp),
@@ -112,7 +116,8 @@ internal data class StudioGarment(val id: String, val name: String, val category
                                 Box(Modifier.size(30.dp).clip(CircleShape).background(if (scene == vm.scene) StudioColors.Wood else Color.White.copy(alpha = .9f)), Alignment.Center) {
                                     SText(listOf("💼", "🌷", "📸", "☕")[index], 14f)
                                 }
-                                Spacer(Modifier.height(4.dp)); SText(scene, 10f, true)
+                                Spacer(Modifier.height(4.dp))
+                                SText(scene, 11.5f, true, textAlign = TextAlign.Center)
                             }
                         }
                     }
@@ -121,28 +126,23 @@ internal data class StudioGarment(val id: String, val name: String, val category
         }
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                SText(if (samples) StudioCopy.Wardrobes008 else StudioCopy.Wardrobes009, 13f, true)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    SText(if (samples) StudioCopy.Wardrobes026 else StudioCopy.Wardrobes027, 9f, color = StudioColors.Dark,
-                        modifier = Modifier.clickable { library = if (samples) "owned" else "sample"; category = "all" })
-                    SText(StudioCopy.Wardrobes028, 9f, color = StudioColors.Dark, modifier = Modifier.clickable {
-                        searching = !searching
-                        if (!searching) { query = ""; focus.clearFocus(force = true); keyboard?.hide() }
-                    })
-                    SText(StudioCopy.Wardrobes010, 9f, color = StudioColors.Subtle, modifier = Modifier.clickable(onClick = onAdd)
-                        .then(if (searching) Modifier.testTag("add_item") else Modifier))
-                }
+                SText(if (samples) StudioCopy.Wardrobes008 else StudioCopy.Wardrobes009, 16f, true)
+                SmallAction(if (samples) StudioCopy.Wardrobes026 else StudioCopy.Wardrobes027) { library = if (samples) "owned" else "sample"; category = "all" }
             }
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SmallAction(StudioCopy.Wardrobes028, Modifier.weight(1f)) { searching = !searching; if (!searching) { query = ""; focus.clearFocus(force = true); keyboard?.hide() } }
+                SmallAction(StudioCopy.Wardrobes010, Modifier.weight(1f).then(if (searching) Modifier.testTag("add_item") else Modifier), dark = true, onClick = onAdd)
+            }
+            Row(Modifier.fillMaxWidth().then(if (samples) Modifier else Modifier.horizontalScroll(rememberScrollState())).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("all" to StudioCopy.Wardrobes011, "TOP" to StudioCopy.Wardrobes012, "DRESS" to StudioCopy.Wardrobes013, "BOTTOM" to StudioCopy.Wardrobes014,
                     "COSMETIC" to StudioCopy.Wardrobes015, "TOOL" to StudioCopy.Wardrobes016, "OUTERWEAR" to StudioCopy.Wardrobes017, "SHOES" to StudioCopy.Wardrobes018, "BAG" to StudioCopy.Wardrobes019, "EARRINGS" to StudioCopy.Wardrobes020, "NECKLACE" to StudioCopy.Wardrobes021, "RING" to StudioCopy.Wardrobes022, "ACCESSORY" to StudioCopy.Wardrobes023).let { if (samples) it.take(4) else it }.forEach { (key, label) ->
-                    Chip(label, category == key) { category = key }
+                    Chip(label, category == key, if (samples) Modifier.weight(1f) else Modifier) { category = key }
                 }
             }
             if (searching) StudioField("", query, { query = it }, Modifier.padding(bottom = 8.dp), placeholder = StudioCopy.Wardrobes029)
         }
         when (inventory) {
-            LoadState.Loading -> item { SText(StudioCopy.Wardrobes030, modifier = Modifier.padding(12.dp)) }
+            LoadState.Loading -> item { GlassCard { SText(StudioCopy.Wardrobes030); Spacer(Modifier.height(12.dp)); repeat(2) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { repeat(3) { Box(Modifier.weight(1f).height(95.dp).clip(RoundedCornerShape(12.dp)).background(StudioColors.Cream)) } }; Spacer(Modifier.height(8.dp)) } } }
             LoadState.Failed -> item { GlassCard { SText(StudioCopy.Wardrobes031); SmallAction(StudioCopy.App007, onClick = onRetry) } }
             is LoadState.Ready -> {
                 if (list.isEmpty()) item {
@@ -157,11 +157,11 @@ internal data class StudioGarment(val id: String, val name: String, val category
                                 GlassCard(Modifier.fillMaxWidth().clickable { if (garment.sample) sampleDetail = garment else onEdit(garment.id) }, padding = 8.dp) {
                                     AsyncImage(garment.photo, garment.name, Modifier.fillMaxWidth().height(70.dp), contentScale = ContentScale.Fit)
                                     Spacer(Modifier.height(5.dp)); SText(garment.label, 9f, color = StudioColors.Subtle)
-                                    SText(garment.name, 10.5f, true, maxLines = 1)
+                                    SText(garment.name, 11f, true)
                                 }
-                                Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(18.dp).clip(CircleShape).background(Color(0xE0C9644A))
+                                Box(Modifier.align(Alignment.TopEnd).size(48.dp)
                                     .clickable { deletion = garment }.semantics { contentDescription = if (garment.sample) StudioCopy.format(StudioCopy.Wardrobes035, (garment.name)) else StudioCopy.format(StudioCopy.Wardrobes036, (garment.name)) }, Alignment.Center) {
-                                    SText("×", 11f, true, Color.White)
+                                    Box(Modifier.size(26.dp).clip(CircleShape).background(Color(0xFF9B4836)), Alignment.Center) { SText("×", 14f, true, Color.White) }
                                 }
                             }
                         }
@@ -195,10 +195,23 @@ internal data class StudioGarment(val id: String, val name: String, val category
     val busy by vm.busy.collectAsStateWithLifecycle()
     val error by vm.recommendationError.collectAsStateWithLifecycle()
     val result by vm.recommendation.collectAsStateWithLifecycle()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 94.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val favorites by vm.favorites.collectAsStateWithLifecycle()
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { SectionHeading(StudioCopy.Wardrobes043) }
-        item { GlassCard { SText(StudioCopy.Wardrobes044, 12.5f, true); Spacer(Modifier.height(6.dp)); Chips(StudioCatalog.scenes, scene) { vm.set("scene", it) } } }
-        item { GlassCard { SText(StudioCopy.Wardrobes045, 12.5f, true); Spacer(Modifier.height(6.dp)); Chips(StudioCatalog.styles, style) { vm.set("style", it) } } }
+        item { GlassCard {
+            SText(StudioCopy.Wardrobes044, 14f, true)
+            Spacer(Modifier.height(6.dp))
+            ChipRow(StudioCatalog.scenes, scene) { vm.set("scene", it) }
+        } }
+        item { GlassCard {
+            SText(StudioCopy.Wardrobes045, 14f, true)
+            Spacer(Modifier.height(6.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                StudioCatalog.styles.chunked(3).forEach { options ->
+                    ChipRow(options, style) { vm.set("style", it) }
+                }
+            }
+        } }
         item { GlassCard(strong = true) {
             SText("${scene} × ${style}", 13f, true)
             Spacer(Modifier.height(4.dp))
@@ -208,28 +221,30 @@ internal data class StudioGarment(val id: String, val name: String, val category
                 else StudioCopy.format(StudioCopy.Wardrobes047, (preview.items.joinToString(" + ") { it.name }), (preview.reason)), color = StudioColors.Muted)
             Spacer(Modifier.height(8.dp))
             PrimaryAction(if (busy) StudioCopy.Wardrobes048 else StudioCopy.Wardrobes049, enabled = !busy) { vm.generate(onOutfit) }
-            if (inventory.isEmpty()) SmallAction(StudioCopy.Wardrobes050, Modifier.padding(top = 8.dp), onClick = onAdd)
+            if (inventory.isEmpty()) SmallAction(StudioCopy.Wardrobes050, Modifier.fillMaxWidth().padding(top = 8.dp), onClick = onAdd)
             error?.let { SText(it, color = MaterialTheme.colorScheme.error); SmallAction(StudioCopy.App007, onClick = { vm.generate(onOutfit) }) }
         } }
-        if (result != null) item { RecommendationCard(result!!, inventory, { vm.favorite(result!!) }, onAdd) }
+        if (result != null) item { RecommendationCard(result!!, inventory, favorites.any { it.id == result!!.id }, { if (favorites.any { it.id == result!!.id }) vm.removeFavorite(result!!.id) else vm.favorite(result!!) }, onAdd) }
     }
 }
 
-@Composable internal fun RecommendationCard(result: OutfitRecommendation, inventory: List<InventoryItem>, onFavorite: () -> Unit, onAdd: () -> Unit) {
+@Composable internal fun RecommendationCard(result: OutfitRecommendation, inventory: List<InventoryItem>, saved: Boolean, onFavorite: () -> Unit, onAdd: () -> Unit) {
     GlassCard {
         SText(if (result.demo) StudioCopy.Wardrobes051 else StudioCopy.Wardrobes052, 12f, true, StudioColors.Dark)
         result.items.forEach { item -> SText("${item.name}${if (inventory.none { it.id == item.id }) StudioCopy.Profile053 else StudioCopy.Profile054}") }
-        SText(result.reason, color = StudioColors.Muted, modifier = Modifier.padding(top = 6.dp))
+        SText(result.reason.replace("。", "。\n").trim(), color = StudioColors.Muted, modifier = Modifier.padding(top = 6.dp))
         SText(result.colorNote, color = StudioColors.Muted, modifier = Modifier.padding(top = 6.dp))
         if (result.alternatives.isNotEmpty()) SText(StudioCopy.format(StudioCopy.Wardrobes053, (result.alternatives.joinToString("、") { it.name })), modifier = Modifier.padding(top = 6.dp))
         result.gaps.forEach { SText("• ${it}", modifier = Modifier.padding(top = 4.dp)) }
-        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SmallAction(StudioCopy.Wardrobes054, onClick = onFavorite); SmallAction(StudioCopy.Wardrobes055, onClick = onAdd)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SmallAction(if (saved) StudioCopy.ProfileSaved else StudioCopy.Wardrobes054, Modifier.weight(1f), onClick = onFavorite)
+            SmallAction(StudioCopy.Wardrobes055, Modifier.weight(1f), onClick = onAdd)
         }
+        if (saved) SText(StudioCopy.ProfileFavoriteHelp, color = StudioColors.Muted)
     }
 }
 
-@Composable fun StudioOutfit(vm: StudioViewModel, onAdd: () -> Unit, onAsk: () -> Unit, stage: StageViewModel = viewModel()) {
+@Composable fun StudioOutfit(vm: StudioViewModel, onAdd: () -> Unit, onAsk: () -> Unit, stage: StageViewModel) {
     val inventory by vm.inventory.collectAsStateWithLifecycle()
     var library by rememberSaveable { mutableStateOf("auto") }
     val samples = library == "sample" || (library == "auto" && inventory.none { it.category in setOf(Category.TOP, Category.OUTERWEAR, Category.DRESS, Category.BOTTOM) })
@@ -244,27 +259,26 @@ internal data class StudioGarment(val id: String, val name: String, val category
     val top = tops.firstOrNull { it.id == choice.topId }
     val bottom = bottoms.firstOrNull { it.id == choice.lowerId }
     val result by vm.recommendation.collectAsStateWithLifecycle()
+    val favorites by vm.favorites.collectAsStateWithLifecycle()
     LazyColumn(
-        Modifier.fillMaxSize().padding(bottom = 74.dp).testTag("outfit_screen"),
+        Modifier.fillMaxSize().testTag("outfit_screen"),
         contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 12.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                SText(StudioCopy.Wardrobes056, 19f, true)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (top?.category == Category.DRESS && tops.any { it.category != Category.DRESS }) {
-                        SmallAction(StudioCopy.Wardrobes057, onClick = stage::twoPiece)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SText(StudioCopy.Wardrobes056, 19f, true, modifier = Modifier.weight(1f))
+                    Row(Modifier.weight(1.6f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SmallAction(StudioCopy.StageAsk, Modifier.weight(1f), onClick = onAsk)
+                        SmallAction(if (samples) StudioCopy.Wardrobes026 else StudioCopy.Wardrobes027,
+                            Modifier.weight(1f).testTag("stage_library_toggle")) {
+                            library = if (samples) "owned" else "sample"
+                        }
                     }
-                    SmallAction(StudioCopy.StageAsk, onClick = onAsk)
                 }
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                SText(if (samples) StudioCopy.Wardrobes064 else StudioCopy.Wardrobes065, 11f, true, StudioColors.Dark)
-                SmallAction(if (samples) StudioCopy.Wardrobes026 else StudioCopy.Wardrobes027, Modifier.testTag("stage_library_toggle")) {
-                    library = if (samples) "owned" else "sample"
+                if (top?.category == Category.DRESS && tops.any { it.category != Category.DRESS }) {
+                    SmallAction(StudioCopy.Wardrobes057, Modifier.fillMaxWidth(), onClick = stage::twoPiece)
                 }
             }
         }
@@ -277,7 +291,7 @@ internal data class StudioGarment(val id: String, val name: String, val category
         item { GarmentRotator(StudioCopy.Wardrobes061, tops, top) { stage.selectTop(it.id) } }
         item { GarmentRotator(StudioCopy.Wardrobes062, bottoms, bottom) { stage.selectBottom(it.id) } }
         if (tops.isEmpty() || bottoms.isEmpty()) item { GlassCard { SText(StudioCopy.Wardrobes066); SmallAction(StudioCopy.Wardrobes050, onClick = onAdd) } }
-        if (result != null) item { RecommendationCard(result!!, inventory, { vm.favorite(result!!) }, onAdd) }
+        if (result != null) item { RecommendationCard(result!!, inventory, favorites.any { it.id == result!!.id }, { if (favorites.any { it.id == result!!.id }) vm.removeFavorite(result!!.id) else vm.favorite(result!!) }, onAdd) }
     }
 }
 
@@ -285,14 +299,14 @@ internal data class StudioGarment(val id: String, val name: String, val category
     GlassCard(padding = 10.dp) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             SText(title, 11.5f, true, modifier = Modifier.weight(1f))
-            SText(selected?.name ?: StudioCopy.Wardrobes067, 9.5f, color = StudioColors.Dark, modifier = Modifier.widthIn(max = 135.dp), maxLines = 1)
+            SText(selected?.name ?: StudioCopy.Wardrobes067, 9.5f, color = StudioColors.Dark, modifier = Modifier.weight(1.5f))
         }
         Row(Modifier.fillMaxWidth().height(96.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             fun rotate(delta: Int) { onSelect(items[Math.floorMod(items.indexOf(selected) + delta, items.size)]) }
             if (items.size > 1) CircleButton("‹",
                 Modifier.testTag(if (title == StudioCopy.Wardrobes061) "stage_top_prev" else "stage_bottom_prev")
                     .semantics { contentDescription = StudioCopy.format(StudioCopy.StagePreviousItem, title) },
-                size = 26.dp, onClick = { rotate(-1) })
+                size = 48.dp, onClick = { rotate(-1) })
             if (items.isNotEmpty()) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 val index = items.indexOf(selected).coerceAtLeast(0)
                 val offsets = when (items.size) {
@@ -301,20 +315,20 @@ internal data class StudioGarment(val id: String, val name: String, val category
                     else -> listOf(-1, 0, 1)
                 }
                 offsets.forEach { off -> val item = items[Math.floorMod(index + off, items.size)]
-                    Column(Modifier.padding(horizontal = 3.dp).size(if (off == 0) 78.dp else 66.dp, if (off == 0) 88.dp else 80.dp)
+                    Column(Modifier.padding(horizontal = 3.dp).weight(1f).height(96.dp)
                         .graphicsLayer { alpha = if (off == 0) 1f else .72f }
                         .clip(RoundedCornerShape(13.dp)).background(Color.White.copy(alpha = .75f))
                         .border(1.dp, if (off == 0) StudioColors.Dark else Color.White, RoundedCornerShape(13.dp))
                         .clickable { onSelect(item) }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
                         AsyncImage(item.photo, item.name, Modifier.fillMaxWidth().height(54.dp), contentScale = ContentScale.Fit)
-                        SText(item.name, 8.5f, true, maxLines = 1)
+                        SText(item.name, 9.5f, true, maxLines = 2)
                     }
                 }
             } else SText(StudioCopy.Wardrobes068, modifier = Modifier.padding(16.dp), color = StudioColors.Subtle)
             if (items.size > 1) CircleButton("›",
                 Modifier.testTag(if (title == StudioCopy.Wardrobes061) "stage_top_next" else "stage_bottom_next")
                     .semantics { contentDescription = StudioCopy.format(StudioCopy.StageNextItem, title) },
-                size = 26.dp, onClick = { rotate(1) })
+                size = 48.dp, onClick = { rotate(1) })
         }
     }
 }

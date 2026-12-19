@@ -29,6 +29,8 @@ class StudioScreenshotsTest {
     @Test fun navigateFiveScreensCaptureAndVerifySavedSettingsAndChat() {
         val app = compose.activity.application as YizhuangApplication
         runBlocking { app.database.clearAllTables(); app.profiles.save(Gender.WOMAN, true) }
+        compose.waitUntil(20_000) { compose.onAllNodesWithText("先逛逛").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("先逛逛").performScrollTo().performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("nav_home").fetchSemanticsNodes().isNotEmpty() }
         capture("home")
         compose.onNodeWithTag("nav_scenes").performClick(); capture("scenes")

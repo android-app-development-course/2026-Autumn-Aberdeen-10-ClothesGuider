@@ -38,6 +38,7 @@ class InventoryFlowTest {
         bitmap.recycle()
     }
     private fun start() {
+        awaitText("先逛逛").performScrollTo().performClick()
         awaitText("开始探索").performScrollTo().performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("nav_home").fetchSemanticsNodes().isNotEmpty() }
     }
@@ -50,7 +51,7 @@ class InventoryFlowTest {
     @Test fun newInterfaceClothingCosmeticCrudAndRecreation() {
         start()
         compose.onNodeWithTag("add_item").performClick()
-        compose.onNodeWithContentDescription("自定义单品名称").performTextInput("测试白衬衫")
+        compose.onNodeWithContentDescription("单品名称 *").performTextInput("测试白衬衫")
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         Thread.sleep(5500)
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
@@ -58,13 +59,13 @@ class InventoryFlowTest {
         compose.onNodeWithText("颜色、标签与备注 ›").performClick()
         compose.onNodeWithContentDescription("标签（逗号分隔）").performTextInput("通勤")
         compose.onNodeWithText("保存单品并入库").performScrollTo().performClick()
-        compose.waitUntil(20_000) { compose.onAllNodesWithContentDescription("自定义单品名称").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(20_000) { compose.onAllNodesWithContentDescription("单品名称 *").fetchSemanticsNodes().isEmpty() }
         val app = compose.activity.application as YizhuangApplication
         val original = runBlocking { app.inventory.items.first().single() }
         awaitText("测试白衬衫").performClick()
-        compose.onNodeWithContentDescription("自定义单品名称").performTextReplacement("测试棉衬衫")
+        compose.onNodeWithContentDescription("单品名称 *").performTextReplacement("测试棉衬衫")
         compose.onNodeWithText("保存单品并入库").performScrollTo().performClick()
-        compose.waitUntil(20_000) { compose.onAllNodesWithContentDescription("自定义单品名称").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(20_000) { compose.onAllNodesWithContentDescription("单品名称 *").fetchSemanticsNodes().isEmpty() }
         val edited = runBlocking { app.inventory.items.first().single() }
         assertEquals(original.id, edited.id)
         assertEquals("测试棉衬衫", edited.name)
@@ -75,13 +76,13 @@ class InventoryFlowTest {
         compose.onNodeWithContentDescription("搜索名称或标签").performTextInput("通勤")
         compose.onNodeWithText("测试棉衬衫").assertExists()
         compose.onNodeWithTag("add_item").performClick()
-        compose.onNodeWithContentDescription("自定义单品名称").performTextInput("测试眉笔")
-        compose.onNodeWithContentDescription("所属分类").performClick()
+        compose.onNodeWithContentDescription("单品名称 *").performTextInput("测试眉笔")
+        compose.onNodeWithContentDescription("所属分类 *").performClick()
         compose.onAllNodesWithText("化妆品").onLast().performClick()
         compose.onNodeWithContentDescription("用途，如底妆、眉部、唇部").performTextInput("眉部")
         compose.onNodeWithText("保存单品并入库").performScrollTo().performClick()
         compose.onNodeWithContentDescription("搜索名称或标签").performTextClearance()
-        compose.waitUntil(20_000) { compose.onAllNodesWithContentDescription("自定义单品名称").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(20_000) { compose.onAllNodesWithContentDescription("单品名称 *").fetchSemanticsNodes().isEmpty() }
         evidence("before-cosmetic-edit")
         awaitText("测试眉笔").performClick()
         awaitText("删除物品").performScrollTo().performClick()

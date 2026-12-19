@@ -19,14 +19,17 @@ import org.json.JSONObject
     var open by rememberSaveable { mutableStateOf(false) }
     GlassCard(padding = 0.dp) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { SText(title, 12.5f, true); SText(subtitle, 10f, color = StudioColors.Subtle) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                SText(title, 14f, true)
+                SText(subtitle, 12f, color = StudioColors.Subtle)
+            }
             SText(if (open) "⌄" else "›", 16f)
         }
         if (open) Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }
 }
 
-@Composable fun StudioProfileScreen(vm: StudioViewModel, profile: StudioProfile, gender: Gender,
+@Composable fun StudioProfileScreen(vm: StudioViewModel, profile: StudioProfile, accountLabel: String, onAccount: () -> Unit, gender: Gender,
     onGender: (Gender) -> Unit, onInventory: () -> Unit, onLook: (MakeupLook) -> Unit, onCleared: () -> Unit) {
     val remaining = vm.remaining(profile)
     val focus = LocalFocusManager.current
@@ -44,60 +47,19 @@ import org.json.JSONObject
     var editPreference by remember { mutableStateOf<UserPreference?>(null) }
     var serviceUrl by rememberSaveable(profile.serviceUrl) { mutableStateOf(profile.serviceUrl) }
     val serviceStatus by vm.serviceStatus.collectAsStateWithLifecycle()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 94.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         item { SectionHeading(StudioCopy.App005) }
-        item { GlassCard(strong = true, padding = 13.dp) {
-            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                SText(StudioCopy.Profile001, 14f, true, modifier = Modifier.weight(1f))
-                Chip(StudioCopy.format(StudioCopy.Profile002, (remaining)), true) { quota = true }
-            }
-            SText(StudioCopy.Profile003, color = StudioColors.Muted)
-            Row(Modifier.padding(top = 9.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                PrimaryAction(StudioCopy.Profile004, Modifier.weight(1.3f)) { plan = true }
-                SmallAction(StudioCopy.Profile005, Modifier.weight(.7f)) { quota = true }
-            }
-        } }
-        item { GlassCard {
-            SText(StudioCopy.Profile006, 12.5f, true); Spacer(Modifier.height(7.dp))
-            Chips(listOf(StudioCopy.Profile007, StudioCopy.Profile008, StudioCopy.Profile009), profile.mode) { vm.set("mode", it); vm.recommendation.value = null }
-            if (profile.privateMode) SText(StudioCopy.Profile010, 10f, color = StudioColors.Subtle)
-            if (profile.mode == StudioCopy.Profile008) SText(StudioCopy.Profile011, 10f, color = StudioColors.Subtle)
-        } }
-        item { Accordion(StudioCopy.Profile012, StudioCopy.Profile013) {
-            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                StudioField(StudioCopy.Profile014, nickname, { nickname = it }, Modifier.weight(1f))
-                StudioField(StudioCopy.Profile015, age, { age = it }, Modifier.weight(1f), numeric = true)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                StudioField(StudioCopy.Profile016, assistant, { assistant = it }, Modifier.weight(1f))
-                Column(Modifier.weight(1f)) { SText(StudioCopy.Profile017, 11f, true, StudioColors.Muted); SmallAction(StudioCopy.Profile018) { quota = true } }
-            }
-            if (inputError.isNotEmpty()) SText(inputError, color = MaterialTheme.colorScheme.error)
-            PrimaryAction(StudioCopy.Profile019) {
-                if (age.isNotBlank() && (age.toIntOrNull() ?: -1) !in 1..120) inputError = StudioCopy.Profile020
-                else { inputError = ""; vm.saveInfo(mapOf("nickname" to nickname, "age" to age, "assistant" to assistant)); focus.clearFocus() }
-            }
-            StudioSelect(StudioCopy.Profile021, when (gender) { Gender.WOMAN -> StudioCopy.Profile022; Gender.MAN -> StudioCopy.Profile023; Gender.OTHER -> StudioCopy.Profile024; else -> StudioCopy.Profile025 }, listOf(StudioCopy.Profile022, StudioCopy.Profile023, StudioCopy.Profile024, StudioCopy.Profile025)) {
-                onGender(when (it) { StudioCopy.Profile022 -> Gender.WOMAN; StudioCopy.Profile023 -> Gender.MAN; StudioCopy.Profile024 -> Gender.OTHER; else -> Gender.UNDISCLOSED })
-            }
-            Accordion(StudioCopy.Profile037, StudioCopy.format(StudioCopy.Profile038, (inventory.count { !it.category.isBeauty }), (inventory.count { it.category.isBeauty }))) {
-                PrimaryAction(StudioCopy.Profile039, onClick = onInventory)
-                SmallAction(StudioCopy.Profile040) { vm.resetSamples() }
-            }
-            Accordion(StudioCopy.Profile041, StudioCopy.Profile042) {
-                StudioField(StudioCopy.Profile043, preferenceText, { preferenceText = it }, placeholder = StudioCopy.Profile044)
-                SmallAction(StudioCopy.Profile045) { vm.preference(preferenceText); preferenceText = "" }
-                preferences.forEach { pref ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        SText(pref.content, modifier = Modifier.weight(1f).clickable { editPreference = pref; preferenceText = pref.content })
-                        SmallAction(StudioCopy.Profile046) { editPreference = pref; preferenceText = pref.content }
-                        SmallAction(StudioCopy.Profile047) { vm.removePreference(pref.id) }
-                    }
+        item { Accordion(StudioCopy.Profile026, StudioCopy.Profile027) {
+            listOf(listOf("height" to StudioCopy.Profile028, "weight" to StudioCopy.Profile029), listOf("bust" to StudioCopy.Profile030, "waist" to StudioCopy.Profile031), listOf("hip" to StudioCopy.Profile032)).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    row.forEach { (key, label) -> StudioField(label, profile[key], { value -> if (value.isEmpty() || value.matches(Regex("\\d{0,3}(\\.\\d{0,1})?"))) vm.set(key, value) }, Modifier.weight(1f), numeric = true) }
+                    if (row.size == 1) Column(Modifier.weight(1f)) { SText(StudioCopy.Profile033, 11f, true, StudioColors.Muted); SText(bodyDescription(profile), color = StudioColors.Dark) }
                 }
-                if (editPreference != null) SmallAction(StudioCopy.Profile048) { vm.preference(preferenceText, editPreference!!.id); editPreference = null; preferenceText = "" }
-                if (preferences.isNotEmpty()) SmallAction(StudioCopy.Profile049) { confirmation = "preferences" }
             }
-            Accordion(StudioCopy.Profile050, StudioCopy.format(StudioCopy.Profile051, (favorites.size))) {
+            SText(StudioCopy.Profile034, 10f, color = StudioColors.Subtle)
+        } }
+        item { Accordion(StudioCopy.Profile035, StudioCopy.Profile036) { FaceGrid(profile, vm::set) } }
+        item { Accordion(StudioCopy.Profile050, StudioCopy.format(StudioCopy.Profile051, (favorites.size))) {
                 if (favorites.isEmpty()) SText(StudioCopy.Profile052)
                 favorites.forEach { favorite ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -109,17 +71,77 @@ import org.json.JSONObject
                                 if (item != null) SText(item.optString("name") + if (inventory.none { it.id == item.optString("id") }) StudioCopy.Profile053 else StudioCopy.Profile054)
                             }
                             payload?.optString("reason")?.let { SText(it, color = StudioColors.Muted) }
-                        } else StudioCatalog.looks.firstOrNull { it.id == favorite.payload }?.let { look -> SmallAction(StudioCopy.Profile055) { onLook(look) } }
-                        SmallAction(StudioCopy.Profile056) { vm.removeFavorite(favorite.id) }
+                        } else StudioCatalog.looks.firstOrNull { it.id == favorite.payload }?.let { look -> SmallAction(StudioCopy.Profile055, Modifier.fillMaxWidth()) { onLook(look) } }
+                        SmallAction(StudioCopy.Profile056, Modifier.fillMaxWidth()) { vm.removeFavorite(favorite.id) }
+                    }
+                }
+            } }
+        item { GlassCard(strong = true, padding = 13.dp) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                SText(StudioCopy.Profile001, 14f, true, modifier = Modifier.weight(1f))
+                Chip(StudioCopy.format(StudioCopy.Profile002, (remaining)), true) { quota = true }
+            }
+            SText(StudioCopy.Profile003, color = StudioColors.Muted)
+            SmallAction(StudioCopy.Profile005, Modifier.fillMaxWidth().padding(top = 6.dp)) { quota = true }
+        } }
+        item { GlassCard {
+            SText(StudioCopy.Profile006, 12.5f, true); Spacer(Modifier.height(7.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(StudioCopy.Profile007, StudioCopy.Profile008, StudioCopy.Profile009).forEach { mode ->
+                    Chip(mode.removeSuffix("模式"), profile.mode == mode, Modifier.weight(1f)) {
+                        vm.set("mode", mode)
+                        vm.recommendation.value = null
                     }
                 }
             }
+            if (profile.privateMode) SText(StudioCopy.Profile010, 10f, color = StudioColors.Subtle)
+            if (profile.mode == StudioCopy.Profile008) SText(StudioCopy.Profile011, 10f, color = StudioColors.Subtle)
+        } }
+        item { Accordion(StudioCopy.Profile012, StudioCopy.Profile013) {
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                StudioField(StudioCopy.Profile014, nickname, { nickname = it }, Modifier.weight(1f))
+                StudioField(StudioCopy.Profile015, age, { age = it }, Modifier.weight(1f), numeric = true)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                StudioField(StudioCopy.Profile016, assistant, { assistant = it }, Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    SText(StudioCopy.Profile017, StudioControls.labelSize, true, StudioColors.Muted)
+                    Spacer(Modifier.height(4.dp))
+                    SmallAction(accountLabel, Modifier.fillMaxWidth(), onClick = onAccount)
+                }
+            }
+            if (inputError.isNotEmpty()) SText(inputError, color = MaterialTheme.colorScheme.error)
+            PrimaryAction(StudioCopy.Profile019) {
+                if (age.isNotBlank() && (age.toIntOrNull() ?: -1) !in 1..120) inputError = StudioCopy.Profile020
+                else { inputError = ""; vm.saveInfo(mapOf("nickname" to nickname, "age" to age, "assistant" to assistant)); focus.clearFocus() }
+            }
+            StudioSelect(StudioCopy.Profile021, when (gender) { Gender.WOMAN -> StudioCopy.Profile022; Gender.MAN -> StudioCopy.Profile023; Gender.OTHER -> StudioCopy.Profile024; else -> StudioCopy.Profile025 }, listOf(StudioCopy.Profile022, StudioCopy.Profile023, StudioCopy.Profile024, StudioCopy.Profile025)) {
+                onGender(when (it) { StudioCopy.Profile022 -> Gender.WOMAN; StudioCopy.Profile023 -> Gender.MAN; StudioCopy.Profile024 -> Gender.OTHER; else -> Gender.UNDISCLOSED })
+            }
+            Accordion(StudioCopy.Profile037, StudioCopy.format(StudioCopy.Profile038, (inventory.count { !it.category.isBeauty }), (inventory.count { it.category.isBeauty }))) {
+                PrimaryAction(StudioCopy.Profile039, onClick = onInventory)
+                SmallAction(StudioCopy.Profile040, Modifier.fillMaxWidth()) { vm.resetSamples() }
+            }
+            Accordion(StudioCopy.Profile041, StudioCopy.Profile042) {
+                StudioField(StudioCopy.Profile043, preferenceText, { preferenceText = it }, placeholder = StudioCopy.Profile044)
+                SmallAction(StudioCopy.Profile045, Modifier.fillMaxWidth()) { vm.preference(preferenceText); preferenceText = "" }
+                preferences.forEach { pref ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        SText(pref.content, modifier = Modifier.weight(1f).clickable { editPreference = pref; preferenceText = pref.content })
+                        SmallAction(StudioCopy.Profile046) { editPreference = pref; preferenceText = pref.content }
+                        SmallAction(StudioCopy.Profile047) { vm.removePreference(pref.id) }
+                    }
+                }
+                if (editPreference != null) SmallAction(StudioCopy.Profile048, Modifier.fillMaxWidth()) { vm.preference(preferenceText, editPreference!!.id); editPreference = null; preferenceText = "" }
+                if (preferences.isNotEmpty()) SmallAction(StudioCopy.Profile049, Modifier.fillMaxWidth()) { confirmation = "preferences" }
+            }
             Accordion(StudioCopy.Profile057, StudioCopy.Profile058) {
+                SText(if (profile.serviceUrl.isBlank() || profile.privateMode) StudioCopy.PrivacyDemo else StudioCopy.PrivacyOnline, 11f, color = StudioColors.Muted)
                 SText(StudioCopy.Profile059, 11f, color = StudioColors.Muted)
                 StudioField(StudioCopy.Profile060, serviceUrl, { serviceUrl = it }, placeholder = "https://your-service.example")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SmallAction(StudioCopy.Profile061) { vm.checkService(serviceUrl) }
-                    SmallAction(StudioCopy.Profile062) {
+                    SmallAction(StudioCopy.Profile061, Modifier.weight(1f)) { vm.checkService(serviceUrl) }
+                    SmallAction(StudioCopy.Profile062, Modifier.weight(1f)) {
                         if (serviceUrl.isBlank() || ServiceEndpoint.valid(serviceUrl.trim())) vm.set("service_url", serviceUrl.trim().trimEnd('/'))
                         else vm.serviceStatus.value = StudioCopy.Profile063
                     }
@@ -128,21 +150,12 @@ import org.json.JSONObject
                 SText(StudioCopy.Profile064, 10f, color = StudioColors.Subtle)
             }
             Accordion(StudioCopy.Profile065, StudioCopy.Profile066) {
-                SmallAction(StudioCopy.Profile067) { confirmation = "personal" }
-                SmallAction(StudioCopy.Profile068) { confirmation = "chat" }
-                SmallAction(StudioCopy.Profile069) { confirmation = "all" }
+                SmallAction(StudioCopy.Profile067, Modifier.fillMaxWidth()) { confirmation = "personal" }
+                SmallAction(StudioCopy.Profile068, Modifier.fillMaxWidth()) { confirmation = "chat" }
+                SmallAction(StudioCopy.Profile069, Modifier.fillMaxWidth()) { confirmation = "all" }
             }
         } }
-        item { Accordion(StudioCopy.Profile026, StudioCopy.Profile027) {
-            listOf(listOf("height" to StudioCopy.Profile028, "weight" to StudioCopy.Profile029), listOf("bust" to StudioCopy.Profile030, "waist" to StudioCopy.Profile031), listOf("hip" to StudioCopy.Profile032)).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    row.forEach { (key, label) -> StudioField(label, profile[key], { value -> if (value.isEmpty() || value.matches(Regex("\\d{0,3}(\\.\\d{0,1})?"))) vm.set(key, value) }, Modifier.weight(1f), numeric = true) }
-                    if (row.size == 1) Column(Modifier.weight(1f)) { SText(StudioCopy.Profile033, 11f, true, StudioColors.Muted); SText(bodyDescription(profile), color = StudioColors.Dark) }
-                }
-            }
-            SText(StudioCopy.Profile034, 10f, color = StudioColors.Subtle)
-        } }
-        item { Accordion(StudioCopy.Profile035, StudioCopy.Profile036) { FaceGrid(profile, vm::set) } }
+
 
     }
     if (plan || quota) AlertDialog(onDismissRequest = { plan = false; quota = false }, title = { Text(if (plan) StudioCopy.Profile070 else StudioCopy.Profile071) },

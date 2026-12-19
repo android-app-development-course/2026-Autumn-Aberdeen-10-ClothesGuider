@@ -25,17 +25,20 @@ import cn.yizhuang.app.data.*
 @Composable fun StudioLookDetail(vm: StudioViewModel, look: MakeupLook, onStart: () -> Unit, onAdd: () -> Unit, onBack: () -> Unit) {
     val items by vm.inventory.collectAsStateWithLifecycle()
     val sessions by vm.sessions.collectAsStateWithLifecycle()
+    val favorites by vm.favorites.collectAsStateWithLifecycle()
+    val saved = favorites.any { it.id == "look-${look.id}" }
     val session = sessions.firstOrNull { it.lookId == look.id } ?: TutorialSession(look.id)
     val matches = RecommendationRules.matchSupplies(look.required, items)
     val missing = matches.filter { it.owned.isEmpty() && it.substitutes.isEmpty() }.map { it.purpose }
     var ask by rememberSaveable { mutableStateOf(false) }
     var suggest by rememberSaveable { mutableStateOf(false) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 94.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { SmallAction(StudioCopy.Tutorial001, onClick = onBack); SectionHeading(look.title) }
         item { GlassCard {
             SText(look.intro, 12f); SText(StudioCopy.format(StudioCopy.Tutorial002, (look.minutes)), color = StudioColors.Subtle, modifier = Modifier.padding(top = 6.dp))
             SText(StudioCopy.Tutorial003, color = StudioColors.Muted, modifier = Modifier.padding(top = 6.dp))
-            SmallAction(StudioCopy.Tutorial004, Modifier.padding(top = 8.dp)) { vm.favoriteLook(look) }
+            SmallAction(if (saved) StudioCopy.ProfileSaved else StudioCopy.Tutorial004, Modifier.fillMaxWidth().padding(top = 8.dp)) { if (saved) vm.removeFavorite("look-${look.id}") else vm.favoriteLook(look) }
+            if (saved) SText(StudioCopy.ProfileFavoriteHelp, color = StudioColors.Muted)
         } }
         item { GlassCard {
             SText(StudioCopy.Tutorial005, 13f, true)
@@ -46,7 +49,7 @@ import cn.yizhuang.app.data.*
                     else -> StudioCopy.Tutorial008
                 }, modifier = Modifier.padding(top = 7.dp))
             }
-            SmallAction(StudioCopy.Tutorial009, Modifier.padding(top = 8.dp), onClick = onAdd)
+            SmallAction(StudioCopy.Tutorial009, Modifier.fillMaxWidth().padding(top = 8.dp), onClick = onAdd)
         } }
         item { GlassCard {
             SText(StudioCopy.Tutorial010, 13f, true)
@@ -58,7 +61,7 @@ import cn.yizhuang.app.data.*
                 else if (missing.isNotEmpty() && session.choice == "undecided") ask = true
                 else onStart()
             }
-            if (session.choice == "later") SmallAction(StudioCopy.Tutorial015, Modifier.padding(top = 8.dp)) { vm.cancelDelayed(look) }
+            if (session.choice == "later") SmallAction(StudioCopy.Tutorial015, Modifier.fillMaxWidth().padding(top = 8.dp)) { vm.cancelDelayed(look) }
         } }
     }
     if (ask) AlertDialog(onDismissRequest = { ask = false }, title = { Text(StudioCopy.Tutorial016) },
@@ -66,8 +69,11 @@ import cn.yizhuang.app.data.*
             SText(missing.joinToString("、"), 13f, true)
             SText(StudioCopy.Tutorial017)
             PrimaryAction(StudioCopy.Tutorial018) { vm.choose(look, "now") { ask = false; suggest = true } }
+            SText(StudioCopy.TutorialNowHelp, color = StudioColors.Muted)
             PrimaryAction(StudioCopy.Tutorial019) { vm.choose(look, "no") { ask = false; onStart() } }
+            SText(StudioCopy.TutorialNoHelp, color = StudioColors.Muted)
             PrimaryAction(StudioCopy.Tutorial020) { vm.choose(look, "later") { ask = false; onStart() } }
+            SText(StudioCopy.TutorialLaterHelp, color = StudioColors.Muted)
         } }, confirmButton = {}, dismissButton = { TextButton(onClick = { ask = false }) { Text(StudioCopy.Tutorial021) } })
     if (suggest) SupplySuggestions(missing, onClose = { suggest = false }, onContinue = { suggest = false; onStart() })
 }
@@ -79,7 +85,7 @@ import cn.yizhuang.app.data.*
     val session = sessions.firstOrNull { it.lookId == look.id } ?: TutorialSession(look.id)
     val index = session.currentStep.coerceIn(0, look.steps.lastIndex)
     val step = look.steps[index]
-    LazyColumn(Modifier.fillMaxSize().testTag("tutorial_screen"), contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 94.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("tutorial_screen"), contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             SmallAction(StudioCopy.Tutorial022, onClick = onLeave); SmallAction(StudioCopy.Tutorial023, onClick = onAi)
         } }
@@ -91,6 +97,17 @@ import cn.yizhuang.app.data.*
             SText(StudioCopy.Tutorial027, 9f, color = StudioColors.Subtle)
             val matched = RecommendationRules.matchSupplies(listOf(step.purpose), items).first()
             SText(StudioCopy.format(StudioCopy.Tutorial029, (if (matched.owned.isNotEmpty()) matched.owned.joinToString("、") { it.name } else StudioCopy.format(StudioCopy.Tutorial028, (step.purpose)))), 12f, true, modifier = Modifier.padding(top = 8.dp))
+            if (matched.owned.isEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                SText(StudioCopy.TutorialAlternative, 12f, true, StudioColors.Dark)
+                if (matched.substitutes.isNotEmpty()) SText(StudioCopy.format(StudioCopy.Tutorial007, matched.substitutes.joinToString("、") { it.name }))
+                SText(when (step.purpose) {
+                    StudioCopy.Tutorial038 -> StudioCopy.Tutorial039
+                    StudioCopy.Tutorial040 -> StudioCopy.Tutorial041
+                    StudioCopy.Tutorial042 -> StudioCopy.Tutorial043
+                    else -> StudioCopy.Tutorial044
+                }, color = StudioColors.Muted)
+            }
             SText(step.action, 13f, modifier = Modifier.padding(top = 10.dp))
             SText(StudioCopy.format(StudioCopy.Tutorial030, (step.caution)), 11.5f, color = StudioColors.Muted, modifier = Modifier.padding(top = 12.dp))
         } }
@@ -101,7 +118,7 @@ import cn.yizhuang.app.data.*
                 else vm.step(look, index + 1)
             }
         } }
-        if (session.choice == "later") item { SmallAction(StudioCopy.Tutorial035) { vm.cancelDelayed(look) } }
+        if (session.choice == "later") item { SmallAction(StudioCopy.Tutorial035, Modifier.fillMaxWidth()) { vm.cancelDelayed(look) } }
     }
 }
 
@@ -136,8 +153,8 @@ import cn.yizhuang.app.data.*
                 SText(when (purpose) { StudioCopy.Tutorial038 -> StudioCopy.Tutorial039; StudioCopy.Tutorial040 -> StudioCopy.Tutorial041; StudioCopy.Tutorial042 -> StudioCopy.Tutorial043; else -> StudioCopy.Tutorial044 })
             } }
             if (onContinue != null) PrimaryAction(StudioCopy.Tutorial045, onClick = onContinue)
-            if (onNo != null) SmallAction(StudioCopy.Tutorial046, onClick = onNo)
-            SmallAction(StudioCopy.Tutorial047, onClick = onClose)
+            if (onNo != null) SmallAction(StudioCopy.Tutorial046, Modifier.fillMaxWidth(), onClick = onNo)
+            SmallAction(StudioCopy.Tutorial047, Modifier.fillMaxWidth(), onClick = onClose)
         }
     }
 }

@@ -2,6 +2,11 @@
 (() => {
   const $ = id => document.getElementById(id);
   let user, db, hydrated = false, saving, timer, leaving = false;
+  const examples = itemsDb.slice();
+  let library = 'personal';
+  let positions = {personal:[0,0], examples:[2,2]};
+  let wardrobeRevision = 0, edits = 0, committedEdits = 0;
+  const libraryItems = () => library === 'examples' ? examples : itemsDb;
   const fields = ['userNickInput','userAgeInput','aiNameInput','inH','inW','inBust','inWaist','inHip','skinQ1','skinQ2','skinQ3'];
   const style = document.createElement('style');
   style.textContent = `
@@ -43,21 +48,43 @@
     fields.forEach(id => { if ($(id)) profile[id] = $(id).value; });
     const face = {};
     document.querySelectorAll('#profileFaceGrid [data-fkey]').forEach(el => face[el.dataset.fkey] = el.value);
-    return {version:1, items:itemsDb, profile, face, topIdx, botIdx,
+    positions[library] = [topIdx, botIdx];
+    return {version:1, items:itemsDb.slice(), profile, face, library, topIdx:positions.personal[0],
+      botIdx:positions.personal[1], examplePosition:positions.examples,
       hair:document.querySelector('#hairRow .active')?.dataset.hair,
       chat:Array.from($('chatLog').children, el => ({text:el.textContent, role:el.classList.contains('user') ? 'user' : 'ai'}))};
   }
   function save() {
     if (!hydrated || leaving) return Promise.resolve();
     clearTimeout(timer);
-    const state = snapshot();
+    const state = snapshot(), editNumber = edits;
     // Serialize transactions and preserve errors for logout to report accurately.
     saving = (saving || Promise.resolve()).catch(() => {}).then(() => new Promise((resolve,reject) => {
       const tx = db.transaction('states','readwrite');
-      tx.objectStore('states').put(state, user.id);
-      tx.oncomplete = resolve;
+      const store = tx.objectStore('states');
+      const read = store.get(user.id);
+      let conflict = false;
+      read.onsuccess = () => {
+        const stored = read.result;
+        const revision = stored?.wardrobeRevision || 0;
+        const changed = editNumber !== committedEdits;
+        if (changed && revision !== wardrobeRevision) {
+          conflict = true; tx.abort(); return;
+        }
+        // A tab that only browsed examples must never replace another tab's uploads.
+        state.items = changed ? state.items : (stored?.items ?? state.items);
+        state.wardrobeRevision = changed ? revision + 1 : revision;
+        store.put(state, user.id);
+      };
+      tx.oncomplete = () => {
+        if (editNumber !== committedEdits) {
+          wardrobeRevision = state.wardrobeRevision;
+          committedEdits = editNumber;
+        }
+        resolve();
+      };
       tx.onerror = () => reject(new Error('本机空间不足或保存被阻止，请释放空间后重试'));
-      tx.onabort = () => reject(new Error('物品保存失败，请重试'));
+      tx.onabort = () => reject(new Error(conflict ? '另一标签页已修改衣橱，请刷新后再操作' : '物品保存失败，请重试'));
     }));
     return saving;
   }
@@ -68,7 +95,8 @@
   // Build names with DOM APIs, so arbitrary uploaded item names are always text.
   renderItems = function() {
     const grid = $('homeItemsGrid'); grid.replaceChildren();
-    const list = itemCat === 'all' ? itemsDb : itemsDb.filter(item => item.cat === itemCat);
+    const source = libraryItems();
+    const list = itemCat === 'all' ? source : source.filter(item => item.cat === itemCat);
     for (const item of list) {
       const card = document.createElement('div'); card.className = 'glass device-card';
       const remove = document.createElement('button'); remove.className = 'del-item-btn'; remove.textContent = '×'; remove.title = '删除物品';
@@ -77,11 +105,12 @@
       const img = document.createElement('img'); img.src = item.img; img.alt = item.name; thumb.append(img);
       const small = document.createElement('small'); small.textContent = item.label;
       const name = document.createElement('b'); name.textContent = item.name;
-      card.append(remove,thumb,small,name); card.addEventListener('click', () => showToast(item.label + ' · ' + item.name)); grid.append(card);
+      if (library === 'personal') card.append(remove);
+      card.append(thumb,small,name); card.addEventListener('click', () => showToast(item.label + ' · ' + item.name)); grid.append(card);
     }
     if (!list.length) {
       const hint = document.createElement('p'); hint.style.cssText = 'grid-column:1/-1;padding:24px 4px;font-size:13px;line-height:1.8';
-      hint.textContent = itemsDb.length ? '这个分类还没有物品' : '这是你的专属衣橱，点击右上角 ＋ 添加第一件衣服吧'; grid.append(hint);
+      hint.textContent = source.length ? '这个分类还没有物品' : '这是你的专属衣橱，点击右上角 ＋ 添加第一件衣服吧'; grid.append(hint);
     }
     save().catch(error => showToast(error.message));
   };
@@ -109,12 +138,41 @@
     scheduleSave();
   };
   const rebuild = () => {
-    topRotList = itemsDb.filter(item => ['top','dress'].includes(item.cat)).map(item => ({...item,isDress:item.cat === 'dress'}));
-    botRotList = itemsDb.filter(item => item.cat === 'bottom');
+    topRotList = libraryItems().filter(item => ['top','dress'].includes(item.cat)).map(item => ({...item,isDress:item.cat === 'dress'}));
+    botRotList = libraryItems().filter(item => item.cat === 'bottom');
+  };
+  function selectLibrary(next) {
+    positions[library] = [topIdx,botIdx];
+    library = next;
+    [topIdx,botIdx] = positions[next];
+    rebuild();
+    document.querySelectorAll('[data-library]').forEach(button => {
+      const active = button.dataset.library === library;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    renderItems(); updateStageTryOn();
+  }
+  function addLibrarySwitch(before) {
+    const row = document.createElement('div');
+    row.className = 'pill-row';
+    row.setAttribute('role','group'); row.setAttribute('aria-label','选择衣橱');
+    for (const [value, label] of [['personal','我的衣橱'],['examples','示例衣橱']]) {
+      const button = document.createElement('button'); button.className = 'chip';
+      button.textContent = label; button.dataset.library = value;
+      button.addEventListener('click', () => selectLibrary(value)); row.append(button);
+    }
+    before.before(row);
+  }
+  window.prepareAccountUpload = () => {
+    if (library !== 'personal') selectLibrary('personal');
+    edits++;
   };
   window.persistAccount = save;
   window.deleteItem = index => {
     if (index < 0 || index >= itemsDb.length) return;
+    if (library !== 'personal') return;
+    edits++;
     const removed = itemsDb.splice(index,1)[0]; rebuild(); renderItems(); updateStageTryOn(); showToast('已删除：' + removed.name);
   };
   window.rotateTop = direction => { topIdx += direction; updateStageTryOn(); };
@@ -146,7 +204,11 @@
     try {
       ({user} = await auth('me')); db = await openDb(); const state = await readState();
       if (state && state.version !== 1) throw new Error('衣橱数据版本暂不兼容，请保留浏览器数据并联系维护者');
-      itemsDb = state?.items || [];
+      if (state && !Array.isArray(state.items)) throw new Error('无法读取衣橱，请保留网站数据后重试');
+      itemsDb = state?.items ?? [];
+      wardrobeRevision = state?.wardrobeRevision || 0;
+      addLibrarySwitch($('itemCatRow'));
+      addLibrarySwitch(document.querySelector('#screen-outfit .stage-card'));
       for (const [id,value] of Object.entries(state?.profile || {})) if (fields.includes(id) && $(id)) $(id).value = value;
       if (!state) $('userNickInput').value = user.nickname;
       for (const [key,value] of Object.entries(state?.face || {})) document.querySelectorAll('[data-fkey]').forEach(el => { if(el.dataset.fkey === key) el.value = value; });
@@ -156,7 +218,9 @@
       $('authBtn').setAttribute('aria-label','退出登录');
       if (!state) $('chatLog').firstElementChild.textContent = '你好，' + user.nickname + '！我是小依，可以和我聊聊你的穿搭与妆容需求。';
       if (state?.chat) { $('chatLog').replaceChildren(); state.chat.forEach(msg => { const div = document.createElement('div'); div.className = 'msg ' + (msg.role === 'user' ? 'user' : 'ai'); div.textContent = msg.text; $('chatLog').append(div); }); }
-      rebuild(); topIdx = Number(state?.topIdx) || 0; botIdx = Number(state?.botIdx) || 0;
+      topIdx = Number(state?.topIdx) || 0; botIdx = Number(state?.botIdx) || 0;
+      if (Array.isArray(state?.examplePosition)) positions.examples = state.examplePosition;
+      selectLibrary(state?.library === 'examples' || (!itemsDb.length && state?.library !== 'personal') ? 'examples' : 'personal');
       if (state?.hair) document.querySelectorAll('#hairRow [data-hair]').forEach(el => { if(el.dataset.hair === state.hair) el.click(); });
       renderItems(); updateStageTryOn(); hydrated = true; await save(); overlay.hidden = true;
     } catch (error) {

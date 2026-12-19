@@ -39,7 +39,9 @@ def handle_get(handler, auth):
             handler.send_header("Location", "/")
             handler.end_headers()
             return True
-        target = ROOT / "aggrebeauty_3d.html"
+        target = ROOT / "phase1" / "aggrebeauty_3d.html"
+        if not target.is_file():
+            target = ROOT / "aggrebeauty_3d.html"
     elif path == "/":
         target = ROOT / "web/index.html"
     elif path.startswith("/web/"):

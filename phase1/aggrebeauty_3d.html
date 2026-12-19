@@ -706,7 +706,7 @@
   window.rotateBot = d => { botIdx = (botIdx + d + botRotList.length) % botRotList.length; updateStageTryOn(); };
   window.setTop = i => { topIdx = i; updateStageTryOn(); };
   window.setBot = i => { botIdx = i; if (topRotList[topIdx].isDress) topIdx = 2; updateStageTryOn(); };
-  document.getElementById('clearDressBtn').addEventListener('click', () => { topIdx = 2; updateStageTryOn(); showToast('已切换两件套自由混搭'); });
+  document.getElementById('clearDressBtn').addEventListener('click', () => { const index = topRotList.findIndex(item => !item.isDress); if (index < 0) { showToast('当前衣橱还没有上装'); return; } topIdx = index; updateStageTryOn(); showToast('已切换两件套自由混搭'); });
 
   // Hair Overlays on the Same Fixed-Pose 3D Avatar
   const hairSvgs = {
@@ -757,6 +757,7 @@
     const file = document.getElementById('newGarmentFile').files?.[0];
     if (!file) { showToast('请先选择一张衣物照片'); return; }
     make3DCutout(file, async (cutoutUrl) => {
+      window.prepareAccountUpload?.();
       itemsDb.unshift({ cat, label:labelMap[cat], name, img:cutoutUrl, mul:false });
       if (cat === 'bottom') { botRotList.unshift({ name, img:cutoutUrl }); botIdx = 0; }
       else { topRotList.unshift({ name, img:cutoutUrl, isDress:(cat==='dress') }); topIdx = 0; }

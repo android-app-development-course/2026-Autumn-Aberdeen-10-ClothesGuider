@@ -8,10 +8,10 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.map
 
 private val Context.profileStore by preferencesDataStore("profile")
-class ProfileRepository(context: Context) {
+class ProfileRepository(context: Context, prefix: String = "") {
     private val store = context.profileStore
-    private val onboarded = booleanPreferencesKey("onboarded")
-    private val gender = stringPreferencesKey("gender")
+    private val onboarded = booleanPreferencesKey(prefix + "onboarded")
+    private val gender = stringPreferencesKey(prefix + "gender")
     val profile = store.data.map { values ->
         UserProfile(values[onboarded] ?: false,
             Gender.entries.firstOrNull { it.name == values[gender] } ?: Gender.UNDISCLOSED)
@@ -22,5 +22,5 @@ class ProfileRepository(context: Context) {
             if (completeOnboarding) it[onboarded] = true
         }
     }
-    suspend fun clear() { store.edit { it.clear() } }
+    suspend fun clear() { store.edit { it.remove(gender); it.remove(onboarded) } }
 }

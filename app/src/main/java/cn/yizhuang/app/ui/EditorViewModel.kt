@@ -54,6 +54,25 @@ class EditorViewModel(private val saved: SavedStateHandle, private val repositor
         brand = saved["brand"] ?: "", shade = saved["shade"] ?: "", purpose = saved["purpose"] ?: "",
         imageRef = saved["imageRef"], sourceUri = saved["sourceUri"],
     )
+    fun selectPhoto(uri: String) {
+        edit { it.copy(sourceUri = uri) }
+        suggestPhotoFields()
+    }
+    fun suggestPhotoFields() {
+        val draft = state.value.draft
+        val uri = draft.sourceUri?.toUri() ?: repository.images.resolve(draft.imageRef)?.let(android.net.Uri::fromFile) ?: return
+        if (state.value.busy || (draft.color.isNotBlank() && draft.tags.isNotBlank())) return
+        viewModelScope.launch {
+            try {
+                val color = repository.images.suggestColor(uri) ?: return@launch
+                val current = state.value.draft
+                if (current.sourceUri == draft.sourceUri && current.imageRef == draft.imageRef) {
+                    edit { it.copy(color = it.color.ifBlank { color }, tags = it.tags.ifBlank { color }) }
+                }
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { /* Optional color hint; manual entry remains available. */ }
+        }
+    }
     fun photoFailed() { state.value = state.value.copy(error = R.string.photo_failed) }
     fun cutout() {
         if (state.value.busy) { return }
