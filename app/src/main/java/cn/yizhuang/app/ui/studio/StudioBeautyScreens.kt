@@ -1,7 +1,6 @@
 package cn.yizhuang.app.ui.studio
 
 import android.content.Intent
-import android.net.Uri
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebResourceRequest
@@ -12,9 +11,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.json.JSONArray
-import org.json.JSONObject
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,10 +39,6 @@ import androidx.core.net.toUri
             row.forEach { field -> StudioSelect(field.label, profile["face_${field.key}"].ifBlank { StudioCopy.Beautys001 }, field.options, Modifier.weight(1f)) { onSet("face_${field.key}", it) } }
         } }
     }
-}
-
-internal fun openExternal(context: android.content.Context, url: String, onFailure: () -> Unit) {
-    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }.onFailure { onFailure() }
 }
 
 @Composable fun StudioBeauty(vm: StudioViewModel, profile: StudioProfile, onLook: (MakeupLook) -> Unit, onAdd: () -> Unit) {

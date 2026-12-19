@@ -21,6 +21,18 @@ class AuthHttpTest(unittest.TestCase):
                     data=json.dumps(body).encode(),headers={"Content-Type":"application/json",**({"Authorization":"Bearer "+token} if token else {})})
                 with urllib.request.urlopen(req,timeout=10) as response:return json.load(response)
             try:
+                base = "http://127.0.0.1:%s" % server.server_port
+                with urllib.request.urlopen(base + "/health", timeout=10) as response:
+                    self.assertEqual(json.load(response)["service"], "aggrebeauty")
+                for path in ("/", "/app", "/aggrebeauty_3d.html", "/web/auth.js", "/web/assets/brand-logo.png"):
+                    with self.assertRaises(urllib.error.HTTPError) as error:
+                        urllib.request.urlopen(base + path, timeout=10)
+                    self.assertEqual(error.exception.code, 404)
+                    error.exception.close()
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    post("/web/auth/register", {})
+                self.assertEqual(error.exception.code, 404)
+                error.exception.close()
                 account=post("/v1/auth/register",{"username":"http_user","nickname":"小衣","password":"http-password"})
                 token=account["token"]
                 self.assertEqual(post("/v1/auth/me",{},token)["user"],account["user"])

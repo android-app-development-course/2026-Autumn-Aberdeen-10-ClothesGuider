@@ -49,6 +49,14 @@ adb reverse tcp:8877 tcp:8877
 
 然后在 App「我的 → 账号与个人信息 → AI 服务与隐私」输入 `http://127.0.0.1:8877`，检查连接并保存。本机 HTTP 只在 Debug 包的指定本机域名放行；远程服务必须使用 HTTPS。模拟器在同一入口填写 `http://10.0.2.2:8877`。
 
+## Android 账号服务
+
+App 的注册、登录、会话恢复与退出共用上述 Python API 的 `/v1/auth/*` 接口。昵称须为 1–24 字，账号为 3–32 位英文字母、数字或下划线，密码为 8–64 位。同账号连续输错 5 次锁定 60 秒，会话有效期为 30 天。
+
+账号数据库默认保存于 `backend/.runtime/accounts.sqlite3`，可通过 `AUTH_DB` 指定位置。密码使用带随机盐的 PBKDF2-HMAC-SHA256 散列，服务端只保存会话令牌摘要。登录后的会话保存在 Android 私有 DataStore，每个账号有独立的本地物品库和图片。远程部署时需配置 HTTPS 与持久数据库。
+
+运行 `python3 -m unittest discover -s backend -v` 验证账号及 AI 服务。访客入口可离线体验核心功能。
+
 ## 可替换的真实模型
 
 复制 `backend/.env.example` 为 `backend/.env`，仅在服务器填写支持 Chat Completions 协议的服务地址、模型标识与密钥：
@@ -96,12 +104,12 @@ adb shell am instrument -w -r -e serviceUrl http://10.0.2.2:8877 cn.yizhuang.app
 
 偏好、收藏、数据管理和服务设置收在「我的 → 账号与个人信息」内。默认不配置服务地址也可使用本地演示。正常体验无需运行设备测试。
 
-当前界面文案集中在 `data/StudioCopy.kt`，引导和通用错误文案在 `res/values/strings.xml`。主题颜色与通用组件集中在 `ui/studio/StudioComponents.kt`。原稿与实际页面截图见 [逐页对照](ui-comparison.html)。
+当前界面文案集中在 `data/StudioCopy.kt`，引导和通用错误文案在 `res/values/strings.xml`。主题颜色与通用组件集中在 `ui/studio/StudioComponents.kt`。实际页面截图见 [项目介绍](../README.md)。
 
 Android SDK、原有 AVD 配置、Gradle Wrapper 和离线依赖包已保留；构建缓存可在无需继续开发时清理。数据库 v1 schema 与 v1→v2 迁移仍用于已有数据升级，属于当前维护代码。
 
 ## 外部能力边界
 
-内置 360° 数字人和 8 件参考三维服装在手机本地运行，不依赖 API；进入“穿搭”后左右拖动舞台，或用左右旋转与“恢复正面”按钮操作。下方切换上下装、发型，舞台同步变化。右上“只看衣物”可隐藏模特，继续旋转查看独立衣壳，再点“显示模特”恢复。个人新上传的照片没有自动建模服务，会显示“暂无三维模型”。侧背面为推测建模，不能用作真实尺码判断。自动照片识别、全网商品、教程实时排名和会员支付尚未接入。外部教程为可打开的平台搜索，内置教程为原创图文。
+内置 15 套正面全身 2D 示例搭配在手机本地运行，无需 API。进入“穿搭”后可切换上装和下装，查看组合示意图或单品平铺。个人衣橱使用本机照片进行平铺预览。自动照片识别、全网商品、教程实时排名和会员支付尚未接入。外部教程为可打开的平台搜索，内置教程为原创图文。
 
-素材来自用户提供的 `aggrebeauty_3d.html`；无损提取文件与 SHA-256 见 `app/src/main/assets/reference/manifest.json`。
+素材来源及历史原稿见 [素材记录](ASSETS.md)；无损提取文件与 SHA-256 见 `app/src/main/assets/reference/manifest.json`。

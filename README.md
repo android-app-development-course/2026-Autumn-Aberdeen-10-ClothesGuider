@@ -109,7 +109,7 @@
 
 ## 快速上手
 
-### Android 版（推荐）
+### Android 安装
 
 直接前往 [v0.3.0-demo 发布页](https://github.com/android-app-development-course/2026-Autumn-Aberdeen-10-ClothesGuider/releases/tag/v0.3.0-demo) 下载 Debug APK，即可在兼容的 Android 手机上安装体验。
 
@@ -129,16 +129,6 @@ Windows 使用 `gradlew.bat assembleDebug`。已配置本项目模拟器的 macO
 
 进入 App 后选择「先逛逛」，完成简单引导即可体验衣橱、穿搭、图文妆教和本地小依。真实模型和账号服务可按需连接。
 
-### 网页版
-
-网页版保留早期网页原型和本机账号功能。安装 Python 3.9 或以上版本，从项目根目录运行以下命令。
-
-```bash
-python3 scripts/run_web.py
-```
-
-Windows 也可双击 `start-web.cmd`。服务启动后在浏览器访问 `http://127.0.0.1:8877/` 即可注册或登录。网页与 Android 可以使用同一组账号，物品库分别保存在浏览器和手机本地。
-
 ## 可选的 AI 服务
 
 本地演示模式无需网络或模型密钥。如果希望使用外部模型，可以在服务端配置支持 Chat Completions 协议的服务。
@@ -155,14 +145,14 @@ Windows 也可双击 `start-web.cmd`。服务启动后在浏览器访问 `http:/
 
 后续能力包括真实虚拟试衣、跨设备衣橱同步、完整照片识别、实时教程及商品数据。外部视频由相应平台提供，用品推荐目前以类别和替代建议为主。
 
-近期验证涵盖 16 项 Android 单元测试、14 项服务端测试、Android Debug APK 构建、Lint 检查及模拟器核心页面操作，320 dp 窄屏控件布局测试通过。更多记录见 [验证详情](docs/verification-ui.md)。
+近期验证涵盖 16 项 Android 单元测试、12 项服务端测试、20 项独立模拟器回归测试、Android Debug APK 构建及 Lint 检查。清理后安装包的界面资源、图片、应用清单与 v0.3.0-demo 发布包逐字节一致。更多记录见 [验证详情](docs/verification-ui.md)。
 
 ## 项目资料
 
 | 文档 | 内容 |
 | --- | --- |
 | [安装与构建](docs/RUNNING.md) | Android、模拟器、API 服务及运行方式 |
-| [账号系统](docs/AUTH.md) | 网页与 Android 登录、访客使用与本机数据 |
+| [账号系统](docs/RUNNING.md#android-账号服务) | Android 登录、访客使用与本机数据 |
 | [第三阶段汇报](phase3/衣妆有度_第三阶段汇报.pptx) | 产品功能、测试记录和问题改进成果 |
 | [素材来源](docs/ASSETS.md) | 示例衣物、合成搭配图及教程素材记录 |
 

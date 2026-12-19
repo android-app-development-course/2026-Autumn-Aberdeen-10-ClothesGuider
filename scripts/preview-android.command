@@ -64,7 +64,7 @@ for ((attempt = 0; attempt < 120; attempt++)); do
 done
 [[ "$ready" == true ]] || fail "模拟器尚未启动完成。等手机桌面出现后，再运行此脚本。日志：$log"
 
-# Both clients use the same local account service. Guest access also works offline.
+# Android uses the local account service. Guest access also works offline.
 auth_health() {
     curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:8877/health 2>/dev/null |
         python3 -c 'import json, sys; sys.exit(json.load(sys.stdin).get("service") != "aggrebeauty")' 2>/dev/null

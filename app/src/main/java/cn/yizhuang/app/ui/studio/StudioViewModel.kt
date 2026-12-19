@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import cn.yizhuang.app.LocalLibrary
 import cn.yizhuang.app.YizhuangApplication
 import cn.yizhuang.app.data.*
-import cn.yizhuang.app.ui.LoadState
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*

@@ -14,7 +14,6 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 from auth import AuthStore, AuthError
-from web_auth import handle_get, handle_post
 
 
 CATEGORIES = {"TOP", "BOTTOM", "DRESS", "OUTERWEAR", "SHOES", "BAG", "EARRINGS", "NECKLACE", "RING", "ACCESSORY", "COSMETIC", "TOOL"}
@@ -195,8 +194,6 @@ def make_handler(api, auth=None):
             self.wfile.write(encoded)
 
         def do_GET(self):
-            if handle_get(self, auth):
-                return
             if self.path == "/health":
                 self.reply(200, {"service": "aggrebeauty", "version": 1, "demo": not api.gateway.enabled})
             else:
@@ -208,9 +205,7 @@ def make_handler(api, auth=None):
                 if length <= 0 or length > 300000:
                     raise ApiError(413, "body_too_large")
                 data = json.loads(self.rfile.read(length))
-                if self.path.startswith("/web/auth/"):
-                    handle_post(self, auth, data)
-                elif self.path.startswith("/v1/auth/"):
+                if self.path.startswith("/v1/auth/"):
                     self.reply(200, auth.dispatch(self.path, data, self.headers.get("Authorization", ""), self.client_address[0]))
                 else:
                     self.reply(200, api.dispatch(self.path, data))

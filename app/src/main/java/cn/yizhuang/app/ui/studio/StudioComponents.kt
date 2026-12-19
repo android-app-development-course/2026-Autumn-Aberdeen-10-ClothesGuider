@@ -96,13 +96,6 @@ internal object StudioControls {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable fun Chips(options: List<String>, selected: String, modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        options.forEach { Chip(it, it == selected) { onSelect(it) } }
-    }
-}
-
 @Composable internal fun ChipRow(options: List<String>, selected: String, modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { option -> Chip(option, option == selected, Modifier.weight(1f)) { onSelect(option) } }

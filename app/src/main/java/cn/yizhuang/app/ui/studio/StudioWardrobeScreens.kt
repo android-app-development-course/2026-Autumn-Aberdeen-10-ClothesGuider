@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -26,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.yizhuang.app.ui.studio.stage.StageViewModel
 import cn.yizhuang.app.ui.studio.stage.StudioStageView
-import cn.yizhuang.app.R
 import cn.yizhuang.app.data.*
 import cn.yizhuang.app.ui.*
 import coil.compose.AsyncImage

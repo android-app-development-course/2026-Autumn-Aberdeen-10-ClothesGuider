@@ -12,9 +12,9 @@
 | 窄屏 | 320 dp 宽度下通过 3 项穿搭设备测试，覆盖上下装按钮的实际点击、图片加载和个人衣物平铺 |
 | 其他回归 | 衣物和化妆品增删改查、图片持久化、教程和推荐缺口选择、聊天重试、数据库迁移 |
 
-[应用截图](../dist/stage-outfit-preview.png) · [15 套总览](../dist/stage-outfit-grid.jpg) · [安装与启动](RUNNING.md) · [素材记录](ASSETS.md)
+[应用截图](screenshots/readme/outfit.png) · [15 套总览](screenshots/readme/outfit-grid.jpg) · [安装与启动](RUNNING.md) · [素材记录](ASSETS.md)
 
-当前图片提供正面配色与版型参考。个人衣橱使用单品平铺预览。验证设备为 Android 模拟器。旧版三维证据见 [三维验收归档](3d-stage-verification.md)。
+当前图片提供正面配色与版型参考。个人衣橱使用单品平铺预览。验证设备为 Android 模拟器。旧版三维证据见 [三维验收归档](https://github.com/android-app-development-course/2026-Autumn-Aberdeen-10-ClothesGuider/blob/v0.3.0-demo/docs/3d-stage-verification.md)。
 
 ## 第三阶段页面改进（2026-12-19）
 
@@ -40,3 +40,19 @@
 首页背景与其他页面统一为 8 dp 虚化，常用场景标题放大并紧凑对齐，移除示例衣橱的重复添加提示。主要按钮、标签和单行输入控件使用统一的 48 dp 最小高度与 13 sp 内容字号；同组动作采用等宽排列，录入信息可正常展开、收起。悬浮助手与滚动内容预留独立空间，避免覆盖操作区域。
 
 最终 Debug APK 和测试 APK 已构建，16 项 JVM 单元测试通过，Lint 0 错误、4 项警告。新增 `StudioControlLayoutTest` 在 320 dp 宽度下通过，覆盖同排输入与下拉框高度和占位文字居中、等宽按钮和场景标签，以及实际输入与分类选择。模拟器实际截图已更新汇报第 11–13 页的四张修改后图片，PPTX 包结构校验通过。
+
+## 源码清理与发布包对照（2026-12-19）
+
+以 v0.3.0-demo 发布的 APK 为基准，清理历史 3D 制作代码、重复服装图、无引用文案和控件、早期网页原型及旧网页服务。Android 端账号、AI 代理及应用内外部妆教入口继续可用。
+
+| 检查 | 验证结果 |
+| --- | --- |
+| Gradle 完整离线构建 | `clean testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest` 成功 |
+| JVM 单元测试 | 16 项通过，0 失败 |
+| Python API 测试 | 12 项通过，0 失败，验证旧网页路由返回 HTTP 404 |
+| Android Lint | 0 错误，5 项警告 |
+| 独立 API 35 模拟器 | 20 项设备回归全部通过，使用独立临时账号数据库 |
+| APK 对照 | 183 个条目中 180 个逐字节一致，差异仅在 3 份 DEX；87 项资源、素材及清单全部一致，15 张搭配图完整 |
+| 安装兼容性 | 应用 ID `cn.yizhuang.app`、版本 `0.3.0`（versionCode 3）、最低 API 26、目标 API 36、签名证书均与发布包一致 |
+
+发布包仍可通过 v0.3.0-demo 获取。清理后的本地构建见 `app/build/outputs/apk/debug/app-debug.apk`，SHA-256 为 `950d7c492bfa670d0699eda3b6ad013db46c7e7bbcb5b5815c8d2b612f89a9ff`。
